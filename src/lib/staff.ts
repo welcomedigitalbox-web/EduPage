@@ -56,9 +56,17 @@ export async function msgrStaff(): Promise<Staff[]> {
 // Everyone on the staff list, whether or not they may open EduPage — the
 // pool a manager picks from when adding someone by hand.
 export async function msgrCandidates() {
-  const { data } = await admin()
-    .from('profiles').select('id,email,role,department').order('email');
-  return (data ?? []) as {
-    id: string; email: string | null; role: string | null; department: string | null;
-  }[];
+  // Select everything: profiles carries a few extra columns (a name, a store,
+  // sometimes who someone reports to) and the settings screen groups by them
+  // when they are there.
+  const { data } = await admin().from('profiles').select('*').order('email');
+  return (data ?? []).map((p) => ({
+    id: p.id as string,
+    email: (p.email as string) ?? null,
+    role: (p.role as string) ?? null,
+    department: (p.department as string) ?? null,
+    name: (p.full_name ?? p.name ?? null) as string | null,
+    store_id: (p.store_id ?? null) as string | null,
+    reports_to: (p.reports_to ?? p.manager_id ?? p.supervisor_id ?? null) as string | null,
+  }));
 }

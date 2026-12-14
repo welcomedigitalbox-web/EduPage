@@ -198,6 +198,7 @@ export default async function OrderPage({
             price_correction: t('rt_r_price_correction'), overpaid: t('rt_r_overpaid'),
           },
           restock: t('rt_restock'), restockHint: t('rt_restock_hint'),
+          restocked: t('rt_restocked'), restockNow: t('rt_restock_now'),
           qty: t('rt_qty'), value: t('rt_value'),
           note: t('or2_note'), notePh: t('rt_note_ph'),
           payout: t('rt_payout_name'), payoutName: t('rt_payout_name'),

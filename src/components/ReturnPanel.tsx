@@ -33,6 +33,7 @@ export interface ReturnLabels {
   failed: string; none: string; noneRefund: string;
   alsoRefund: string; alsoRefundHint: string;
   statuses: Record<string, string>;
+  restocked: string; restockNow: string;
   requested: string; rejected: string; reject: string; rejectAsk: string;
 }
 
@@ -134,14 +135,22 @@ export function ReturnPanel({
                 <span className="font-medium">RMA-{String(r.rma_no).padStart(5, '0')}</span>
                 <span className="text-[11px] text-muted">
                   {labels.reasons[r.reason] ?? r.reason}
-                  {r.restock ? ` · ${labels.restock}` : ''}
+                  {r.restock ? ` · ${r.restocked_at ? labels.restocked : labels.restock}` : ''}
                   {' · '}{r.created_by_name ?? '—'}
                   {' · '}{new Date(r.created_at).toLocaleString()}
                 </span>
               </div>
-              <div className="text-[11px] text-muted">
-                {(r.msgr_order_return_items ?? [])
-                  .map((i) => `${i.description} × ${i.qty}`).join(' · ') || '—'}
+              <div className="flex flex-wrap items-baseline gap-2 text-[11px] text-muted">
+                <span>
+                  {(r.msgr_order_return_items ?? [])
+                    .map((i) => `${i.description} × ${i.qty}`).join(' · ') || '—'}
+                </span>
+                {r.restock && !r.restocked_at && (
+                  <button className="btn text-[11px]" disabled={busy}
+                    onClick={() => post('/api/online-orders/returns', { restock_id: r.id })}>
+                    {labels.restockNow}
+                  </button>
+                )}
               </div>
             </li>
           ))}

@@ -114,6 +114,14 @@ export async function createReturn(input: ReturnInput, actor: Actor) {
     }, actor) as { id: string; req_no: number };
   }
 
+  // Goods fit to sell go back on the shelf now, through the one function that
+  // also writes the POS's own adjustment record.
+  let restock: unknown = null;
+  if (input.restock) {
+    const { data, error } = await db.rpc('msgr_restock_return', { p_return: rt.id });
+    restock = error ? { ok: false, error: error.message } : data;
+  }
+
   // The order's own history, where staff look first.
   await db.from('msgr_order_events').insert({
     order_id: input.order_id,
@@ -124,7 +132,15 @@ export async function createReturn(input: ReturnInput, actor: Actor) {
     actor_name: actor.name ?? null,
   });
 
-  return { return_id: rt.id as string, rma_no: rt.rma_no as number, refund };
+  return { return_id: rt.id as string, rma_no: rt.rma_no as number, refund, restock };
+}
+
+/** Put a return's goods back on the shelf. Safe to call twice: the function
+ *  refuses once restocked_at is set. */
+export async function restockReturn(returnId: string) {
+  const { data, error } = await admin().rpc('msgr_restock_return', { p_return: returnId });
+  if (error) throw new Error(error.message);
+  return data;
 }
 
 export async function orderReturns(orderId: string) {

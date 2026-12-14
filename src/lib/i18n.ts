@@ -351,6 +351,8 @@ const D: Dict = {
   rt_r_overpaid: ['ငွေပိုလက်ခံမိလို့', 'Overpaid'],
   rt_restock: ['ဂိုဒေါင်ကို ပြန်သွင်းရမယ်', 'Put back into stock'],
   rt_restock_hint: ['ပြန်ရောင်းလို့ရတဲ့ အခြေအနေဖြစ်မှ အမှန်ခြစ်ပါ', 'Tick only if it can be sold again'],
+  rt_restocked: ['ဂိုဒေါင် ပြန်သွင်းပြီး', 'Back in stock'],
+  rt_restock_now: ['ဂိုဒေါင် ပြန်သွင်းမယ်', 'Put back in stock'],
   rt_qty: ['ပြန်လာတဲ့ အရေအတွက်', 'Qty returned'],
   rt_value: ['ပြန်လာတဲ့ တန်ဖိုး', 'Value returned'],
   rt_note_ph: ['ဘာဖြစ်လို့လဲ အတိုချုံး', 'Short explanation'],

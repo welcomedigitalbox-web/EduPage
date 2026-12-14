@@ -15,14 +15,33 @@ export async function PUT(req: Request) {
     return NextResponse.json({ error: 'forbidden' }, { status: 403 });
   }
 
-  const body = (await req.json()) as { userId?: string; access?: string };
-  const userId = String(body.userId || '');
+  const body = (await req.json()) as {
+    userId?: string; userIds?: string[]; access?: string;
+  };
+  // One person or a whole department — adding them one at a time was the
+  // slowest part of setting this up.
+  const ids = (body.userIds?.length ? body.userIds : [body.userId])
+    .map((v) => String(v || '')).filter(Boolean);
   const access = String(body.access || '');
-  if (!userId || !ALLOWED.includes(access as (typeof ALLOWED)[number])) {
+  if (!ids.length || !ALLOWED.includes(access as (typeof ALLOWED)[number])) {
     return NextResponse.json({ error: 'bad_request' }, { status: 400 });
   }
 
   const db = admin();
+  if (ids.length > 1) {
+    const { error: bulkErr } =
+      access === 'auto'
+        ? await db.from('msgr_access').delete().in('user_id', ids)
+        : await db.from('msgr_access').upsert(
+            ids.map((user_id) => ({
+              user_id, access, set_by: s.email ?? null, set_at: new Date().toISOString(),
+            })),
+            { onConflict: 'user_id' },
+          );
+    if (bulkErr) return NextResponse.json({ error: bulkErr.message }, { status: 400 });
+    return NextResponse.json({ ok: true, count: ids.length });
+  }
+  const userId = ids[0];
   const { error } =
     access === 'auto'
       ? await db.from('msgr_access').delete().eq('user_id', userId)
