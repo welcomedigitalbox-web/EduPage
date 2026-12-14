@@ -145,8 +145,8 @@ export function OrderForm({
   );
 
   const errs = useMemo(
-    () => validateOrder({ ...f, items: lines }),
-    [f, lines]
+    () => validateOrder({ ...f, id: orderId, items: lines }),
+    [f, orderId, lines]
   );
   const show = (k: FieldKey) =>
     touched && errs[k] ? labels.errors[errs[k]!] ?? errs[k]! : null;

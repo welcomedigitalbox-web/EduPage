@@ -12,6 +12,8 @@ export interface RuleLine {
 }
 
 export interface RuleInput {
+  /** Set when an existing order is being edited. */
+  id?: string | null;
   customer_name?: string;
   phone?: string | null;
   shop_id?: string | null;
@@ -111,13 +113,19 @@ export function validateOrder(input: RuleInput): Partial<Record<FieldKey, string
   if (m.delivery < 0) e.delivery_fee = 'negative';
 
   const method = input.payment_method || 'cod';
-  const need = requiredAdvance(method, m.grand_total);
-  if (m.advance < 0) e.advance_payment = 'negative';
-  else if (m.advance > m.grand_total) e.advance_payment = 'over_total';
-  else if (need !== null && Math.abs(m.advance - need) > 0.005) {
-    e.advance_payment = method === 'transfer' ? 'transfer_full' : 'cod_no_advance';
-  } else if (need === null && m.advance <= 0) {
-    e.advance_payment = 'deposit_required';
+  // These rules shape the money an order STARTS with. On an edit the advance
+  // is a receipt that already happened — it can legitimately be more or less
+  // than the new total, and forcing it to match is what blocked a price
+  // correction on a prepaid order. Money is adjusted in the payments panel.
+  if (!input.id) {
+    const need = requiredAdvance(method, m.grand_total);
+    if (m.advance < 0) e.advance_payment = 'negative';
+    else if (m.advance > m.grand_total) e.advance_payment = 'over_total';
+    else if (need !== null && Math.abs(m.advance - need) > 0.005) {
+      e.advance_payment = method === 'transfer' ? 'transfer_full' : 'cod_no_advance';
+    } else if (need === null && m.advance <= 0) {
+      e.advance_payment = 'deposit_required';
+    }
   }
 
   // Money that has already arrived came through *something*, and finance
