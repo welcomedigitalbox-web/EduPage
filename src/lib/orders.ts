@@ -132,8 +132,9 @@ export async function saveOrder(
     sales_person_id: input.sales_person_id || null,
     sales_person_name: sellerName,
     advance_payment: Number(input.advance_payment || 0),
-    // The advance is money in hand, so it counts as received from the start.
-    amount_received: Number(input.advance_payment || 0),
+    // amount_received is NOT set here. It is the sum of the receipt rows, and
+    // the trigger on msgr_order_payments owns it — writing it from two places
+    // is what left orders reading "paid" while the payment rail said pending.
     delivery_fee: Number(input.delivery_fee || 0),
     discount,
     discount_type: input.discount_type === 'percent' ? 'percent' : 'amount',
@@ -157,6 +158,7 @@ export async function saveOrder(
     const { error: itemErr } = await db.from('msgr_order_items')
       .insert(items.map((i) => ({ ...i, order_id: input.id })));
     if (itemErr) throw new Error(itemErr.message);
+    await syncAdvanceReceipt(input.id, input, slips);
     return input.id;
   }
 
@@ -186,11 +188,58 @@ export async function saveOrder(
     throw new Error(itemErr.message);
   }
 
+  await syncAdvanceReceipt(order.id as string, input, slips);
+
   // Mark the lead as ordered so the funnel reflects reality.
   if (input.contact_id) {
     await db.from('msgr_contacts').update({ stage: 'ordered' }).eq('id', input.contact_id);
   }
   return order.id as string;
+}
+
+/** The note that marks the one receipt the order form owns. */
+const ADVANCE_NOTE = 'advance at order';
+
+/**
+ * The advance typed on the order form is money received, so it is a receipt
+ * row like any other — that is what makes the trigger set amount_received and
+ * the payment rail, and what puts the advance in the order's payment history.
+ *
+ * Exactly one row belongs to the form; receipts added later in the payments
+ * panel are never touched here.
+ */
+async function syncAdvanceReceipt(orderId: string, input: OrderInput, slips: string[]) {
+  const db = admin();
+  const amount = Number(input.advance_payment || 0);
+
+  let payChannelName: string | null = null;
+  if (input.payment_channel_id) {
+    const { data: c } = await db.from('msgr_payment_channels')
+      .select('name').eq('id', input.payment_channel_id).maybeSingle();
+    payChannelName = (c?.name as string) ?? null;
+  }
+
+  const { data: existing } = await db.from('msgr_order_payments')
+    .select('id').eq('order_id', orderId).eq('note', ADVANCE_NOTE).maybeSingle();
+
+  if (amount <= 0) {
+    if (existing) await db.from('msgr_order_payments').delete().eq('id', existing.id);
+    return;
+  }
+
+  const row = {
+    order_id: orderId,
+    amount,
+    channel_id: input.payment_channel_id || null,
+    channel_name: payChannelName,
+    ref: input.payment_ref?.trim() || null,
+    slips,
+    paid_at: input.order_date || undefined,
+    note: ADVANCE_NOTE,
+  };
+
+  if (existing) await db.from('msgr_order_payments').update(row).eq('id', existing.id);
+  else await db.from('msgr_order_payments').insert(row);
 }
 
 export async function shops() {
