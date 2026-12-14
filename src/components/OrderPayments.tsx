@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { paymentState, balanceDue, creditBalance } from '@/lib/order-payment';
+import { paymentState, balanceDue, creditBalance, obligation } from '@/lib/order-payment';
 
 const FIELD =
   'rounded-lg border border-edge bg-ink p-2 text-sm outline-none focus:border-brand';
@@ -19,7 +19,7 @@ export interface PaymentLabels {
   ref: string; refPh: string; date: string; note: string; notePh: string;
   slip: string; slipAdd: string; uploading: string;
   save: string; saving: string; cancel: string; del: string; delConfirm: string;
-  none: string; failed: string; full: string;
+  none: string; failed: string; full: string; credit: string;
   refund: string; refundAmount: string; overpaid: string;
 }
 
@@ -29,10 +29,11 @@ export interface PaymentLabels {
  * is its own row, and "paid" is the arithmetic rather than somebody's opinion.
  */
 export function OrderPayments({
-  orderId, grandTotal, received, rows, channels, isManager, labels,
+  orderId, grandTotal, received, rows, channels, isManager, cancelled, labels,
 }: {
   orderId: string;
   grandTotal: number;
+  cancelled?: boolean;
   received: number;
   rows: PaymentRow[];
   channels: { id: string; name: string }[];
@@ -40,8 +41,10 @@ export function OrderPayments({
   labels: PaymentLabels;
 }) {
   const router = useRouter();
-  const due = balanceDue(grandTotal, received);
-  const state = paymentState(grandTotal, received);
+  // Cancelled: nothing is owed, so every kyat received is refundable.
+  const owed = obligation(grandTotal, cancelled);
+  const due = balanceDue(owed, received);
+  const state = paymentState(owed, received);
 
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -52,7 +55,7 @@ export function OrderPayments({
     amount: due, channel_id: '', ref: '', note: '',
     paid_at: '', slips: [] as string[],
   });
-  const over = creditBalance(grandTotal, received);
+  const over = creditBalance(owed, received);
 
   const fmt = (n: number) => Number(n || 0).toLocaleString();
   const tone = state === 'paid' ? 'border-good text-good'
@@ -102,8 +105,8 @@ export function OrderPayments({
           <div className="tabular-nums">{fmt(received)} MMK</div>
         </div>
         <div>
-          <div className="text-xs text-muted">{over > 0 ? labels.overpaid : labels.due}</div>
-          <div className={`tabular-nums ${due > 0 ? 'text-bad' : 'text-good'}`}>
+          <div className="text-xs text-muted">{over > 0 ? labels.credit : labels.due}</div>
+          <div className={`tabular-nums ${due > 0 || over > 0 ? 'text-bad' : 'text-good'}`}>
             {fmt(over > 0 ? over : due)} MMK
           </div>
         </div>

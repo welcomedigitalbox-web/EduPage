@@ -24,6 +24,15 @@ export function balanceDue(grandTotal: number, received: number): number {
   return Math.max(0, Number(grandTotal || 0) - Number(received || 0));
 }
 
+/**
+ * What the order actually claims. A cancelled order claims nothing — whatever
+ * was received on it is money held for a customer who is getting no goods, so
+ * it reads as credit to return rather than as a paid order.
+ */
+export function obligation(grandTotal: number, cancelled?: boolean): number {
+  return cancelled ? 0 : Number(grandTotal || 0);
+}
+
 /** Money held that this order no longer accounts for. Lower the price on a
  *  settled order and this is what is left over: refund it, or carry it to the
  *  customer's next order. */

@@ -334,6 +334,7 @@ const D: Dict = {
   or2_final_payment: ['ကျန်ရှိငွေ', 'Balance due'],
   or2_pay_track: ['ငွေပေးချေမှု အခြေအနေ', 'Payment'],
   or2_del_track: ['ပို့ဆောင်မှု အခြေအနေ', 'Delivery'],
+  or2_amount_track: ['ကျသင့်ငွေ ပြင်ဆင်မှု', 'Amount changed'],
   or2_tr_pending: ['စောင့်ဆိုင်းဆဲ', 'Pending'],
   or2_tr_processing: ['ဆောင်ရွက်ဆဲ', 'Processing'],
   or2_tr_done: ['ပြီးဆုံး', 'Done'],

@@ -153,6 +153,7 @@ export default async function OrderPage({
         rows={payments as never}
         channels={channels as { id: string; name: string }[]}
         isManager={role === 'manager'}
+        cancelled={(order.status as string) === 'cancelled'}
         labels={{
           title: t('pay_title'), received: t('pay_received'), due: t('pay_due'),
           paid: t('pay_paid'), partial: t('pay_partial'), unpaid: t('pay_unpaid'),
@@ -164,7 +165,7 @@ export default async function OrderPage({
           cancel: t('sp_cancel'), del: t('sp_del'), delConfirm: t('pay_del_confirm'),
           none: t('pay_none'), failed: t('or2_failed'), full: t('pay_full'),
           refund: t('pay_refund'), refundAmount: t('pay_refund_amount'),
-          overpaid: t('pay_overpaid'),
+          overpaid: t('pay_overpaid'), credit: t('pay_credit'),
         }}
       />
 
@@ -346,11 +347,23 @@ export default async function OrderPage({
                 {(history ?? []).map((h) => (
                   <li key={h.id as string}>
                     {h.track === 'payment' ? t('or2_pay_track')
-                      : h.track === 'delivery' ? t('or2_del_track') : t('or2_status')}
-                    : {h.from_state ? `${t(`or2_tr_${h.from_state}`)} → ` : ''}
-                    <span className="text-slate-900">
-                      {h.to_state === 'cancelled' ? t('os_cancelled') : t(`or2_tr_${h.to_state}`)}
-                    </span>
+                      : h.track === 'delivery' ? t('or2_del_track')
+                      : h.track === 'amount' ? t('or2_amount_track') : t('or2_status')}
+                    : {h.track === 'amount' ? (
+                      <>
+                        {Number(h.from_state ?? 0).toLocaleString()} →{' '}
+                        <span className="text-slate-900 tabular-nums">
+                          {Number(h.to_state ?? 0).toLocaleString()}
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        {h.from_state ? `${t(`or2_tr_${h.from_state}`)} → ` : ''}
+                        <span className="text-slate-900">
+                          {h.to_state === 'cancelled' ? t('os_cancelled') : t(`or2_tr_${h.to_state}`)}
+                        </span>
+                      </>
+                    )}
                     {' · '}{(h.actor_name as string) ?? '—'}
                     {' · '}{new Date(h.created_at as string).toLocaleString()}
                   </li>

@@ -150,8 +150,26 @@ export async function saveOrder(
   };
 
   if (input.id) {
+    // What the order said before this save, so a changed price leaves a trace.
+    // Without it the receipts ledger shows money that no longer matches the
+    // total and nothing says who changed which.
+    const { data: before } = await db.from('msgr_orders')
+      .select('grand_total').eq('id', input.id).maybeSingle();
+
     const { error } = await db.from('msgr_orders').update(row).eq('id', input.id);
     if (error) throw new Error(error.message);
+
+    const was = Number(before?.grand_total ?? 0);
+    if (Math.abs(was - grand_total) > 0.5) {
+      await db.from('msgr_order_events').insert({
+        order_id: input.id,
+        track: 'amount',
+        from_state: String(Math.round(was)),
+        to_state: String(Math.round(grand_total)),
+        actor_id: actor.id ?? null,
+        actor_name: actor.name ?? null,
+      });
+    }
     // Lines are replaced wholesale: editing five rows into three is far more
     // error-prone as a diff than as a rewrite.
     await db.from('msgr_order_items').delete().eq('order_id', input.id);
