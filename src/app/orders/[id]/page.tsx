@@ -4,6 +4,8 @@ import {
   orderDetail, shops, paymentChannels, salesPeople, orderChannels, orderPayments,
 } from '@/lib/orders';
 import { OrderPayments } from '@/components/OrderPayments';
+import { ReturnPanel } from '@/components/ReturnPanel';
+import { orderReturns, orderRefunds } from '@/lib/returns';
 import { ctx } from '@/lib/server-ctx';
 import { OrderForm } from '@/components/OrderForm';
 import { orderFormLabels } from '@/lib/order-labels';
@@ -102,6 +104,7 @@ export default async function OrderPage({
   const deliveryStatus = (order.delivery_status as string) ?? 'pending';
   const settings = await getSettings();
   const payments = await orderPayments(id);
+  const [returns, refunds] = await Promise.all([orderReturns(id), orderRefunds(id)]);
   const { data: history } = await admin()
     .from('msgr_order_events')
     .select('id,track,from_state,to_state,actor_name,created_at')
@@ -166,6 +169,49 @@ export default async function OrderPage({
           none: t('pay_none'), failed: t('or2_failed'), full: t('pay_full'),
           refund: t('pay_refund'), refundAmount: t('pay_refund_amount'),
           overpaid: t('pay_overpaid'), credit: t('pay_credit'),
+        }}
+      />
+
+      <ReturnPanel
+        orderId={id}
+        lines={(items as Record<string, unknown>[]).map((i) => ({
+          barcode: (i.barcode as string) ?? null,
+          product_id: (i.product_id as string) ?? null,
+          variant_id: (i.variant_id as string) ?? null,
+          description: i.description as string,
+          unit_price: Number(i.unit_price ?? 0),
+          qty: Number(i.qty ?? 0),
+        }))}
+        returns={returns as never}
+        refunds={refunds as never}
+        channels={channels as { id: string; name: string }[]}
+        isManager={role === 'manager'}
+        defaultName={order.customer_name as string}
+        defaultPhone={order.phone as string}
+        labels={{
+          title: t('rt_title'), newReturn: t('rt_new_return'), newRefund: t('rt_new_refund'),
+          reason: t('rt_reason'),
+          reasons: {
+            damaged: t('rt_r_damaged'), wrong_item: t('rt_r_wrong_item'),
+            not_wanted: t('rt_r_not_wanted'), other: t('rt_r_other'),
+            return: t('rt_r_return'), cancelled: t('rt_r_cancelled'),
+            price_correction: t('rt_r_price_correction'), overpaid: t('rt_r_overpaid'),
+          },
+          restock: t('rt_restock'), restockHint: t('rt_restock_hint'),
+          qty: t('rt_qty'), value: t('rt_value'),
+          note: t('or2_note'), notePh: t('rt_note_ph'),
+          payout: t('rt_payout_name'), payoutName: t('rt_payout_name'),
+          payoutPhone: t('rt_payout_phone'), payoutAccount: t('rt_payout_account'),
+          channel: t('or2_channel'), pickChannel: t('or2_pick_channel'),
+          amount: t('rt_amount'), save: t('rt_save'), saving: t('pay_saving'),
+          cancel: t('sp_cancel'), failed: t('or2_failed'),
+          none: t('rt_none'), noneRefund: t('rt_none'),
+          alsoRefund: t('rt_also_refund'), alsoRefundHint: t('rt_also_refund_hint'),
+          statuses: {
+            pending: t('rt_st_pending'), paid: t('rt_st_paid'), rejected: t('rt_st_rejected'),
+          },
+          requested: t('rt_st_pending'), rejected: t('rt_st_rejected'),
+          reject: t('rt_reject'), rejectAsk: t('rt_reject_ask'),
         }}
       />
 
@@ -349,8 +395,13 @@ export default async function OrderPage({
                     {h.track === 'payment' ? t('or2_pay_track')
                       : h.track === 'delivery' ? t('or2_del_track')
                       : h.track === 'amount' ? t('or2_amount_track')
-                      : h.track === 'money' ? t('or2_money_track') : t('or2_status')}
-                    : {h.track === 'money' ? (
+                      : h.track === 'money' ? t('or2_money_track')
+                      : h.track === 'return' ? t('or2_return_track') : t('or2_status')}
+                    : {h.track === 'return' ? (
+                      <span className="text-slate-900">
+                        RMA-{String(h.to_state ?? '').padStart(5, '0')}
+                      </span>
+                    ) : h.track === 'money' ? (
                       <span className={`tabular-nums ${Number(h.to_state) < 0 ? 'text-bad' : 'text-slate-900'}`}>
                         {Number(h.to_state) > 0 ? '+' : ''}{Number(h.to_state ?? 0).toLocaleString()}
                       </span>

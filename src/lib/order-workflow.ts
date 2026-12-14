@@ -34,12 +34,12 @@ export function canEdit(
   return role === 'manager' || (o.delivery_status ?? 'pending') !== 'done';
 }
 
-/** Calling off an order nobody has paid for is ordinary work, so an agent
- *  does it. Once the money is in, undoing it is a refund, and that is the
- *  manager's call. */
-export function canCancel(role: Role, o?: { payment_status?: string | null }): boolean {
-  if (role === 'manager') return true;
-  return (o?.payment_status ?? 'pending') !== 'done';
+/** Calling off an order is ordinary work for whoever is on the phone to the
+ *  customer, paid or not — the money does not vanish with it: a cancelled
+ *  order owes nothing, so what was received becomes a credit the customer is
+ *  owed, and the refund is requested from the order itself. */
+export function canCancel(_role: Role, _o?: { payment_status?: string | null }): boolean {
+  return true;
 }
 
 /** Goods already on their way are not cancelled, they come back as a return. */

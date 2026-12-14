@@ -22,6 +22,7 @@ const NAV = [
   { href: '/customers', key: 'nav_customers', managerOnly: false },
   { href: '/followups', key: 'nav_followups', managerOnly: false },
   { href: '/orders', key: 'nav_orders', managerOnly: false },
+  { href: '/orders/refunds', key: 'nav_refunds', managerOnly: false },
   { href: '/ask', key: 'nav_ask', managerOnly: true },
   { href: '/reports', key: 'nav_reports', managerOnly: true },
   { href: '/ads', key: 'nav_ads', managerOnly: true },
