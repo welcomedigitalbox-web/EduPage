@@ -1,0 +1,3 @@
+# One line ending for everyone. Without this, a zip unpacked on Windows shows
+# every file as modified because the checkout is CRLF and the zip is LF.
+* text=auto eol=lf
