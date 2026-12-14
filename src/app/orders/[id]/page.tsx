@@ -33,7 +33,10 @@ export default async function OrderPage({
   const ref = `EBH-${String(order.order_no).padStart(5, '0')}`;
   const fmt = (n: unknown) => Number(n ?? 0).toLocaleString();
 
-  if (edit && !canEdit(session?.role ?? 'agent', { payment_status: order.payment_status as string })) {
+  if (edit && !canEdit(session?.role ?? 'agent', {
+    payment_status: order.payment_status as string,
+    delivery_status: order.delivery_status as string,
+  })) {
     return (
       <div className="card p-6 text-center text-sm text-muted">
         {t('or2_no_permission')}
@@ -135,7 +138,7 @@ export default async function OrderPage({
               {t('or2_open_chat')}
             </Link>
           ) : null}
-          {canEdit(role, { payment_status: paymentStatus }) && (
+          {canEdit(role, { payment_status: paymentStatus, delivery_status: deliveryStatus }) && (
             <Link className="btn-primary print:hidden" href={`/orders/${id}?edit=1`}>
               {t('or2_edit')}
             </Link>
@@ -160,6 +163,8 @@ export default async function OrderPage({
           uploading: t('or2_uploading'), save: t('pay_save'), saving: t('pay_saving'),
           cancel: t('sp_cancel'), del: t('sp_del'), delConfirm: t('pay_del_confirm'),
           none: t('pay_none'), failed: t('or2_failed'), full: t('pay_full'),
+          refund: t('pay_refund'), refundAmount: t('pay_refund_amount'),
+          overpaid: t('pay_overpaid'),
         }}
       />
 

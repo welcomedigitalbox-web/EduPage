@@ -31,7 +31,7 @@ export interface OrderFormLabels {
   seller: string; pickSeller: string;
   srcChannel: string; pickSrc: string; discAmount: string; discPercent: string;
   saleType: string; retail: string; wholesale: string;
-  paid: string; partial: string; unpaid: string;
+  paid: string; partial: string; unpaid: string; overpaid: string;
   deliveryMethod: string; deliveryPh: string; orderDate: string; status: string;
   note: string; notePh: string; save: string; saving: string; failed: string;
   errors: Record<string, string>;
@@ -396,8 +396,10 @@ export function OrderForm({
           {(() => {
             const st = paymentState(money.grand_total, money.advance);
             const tone = st === 'paid' ? 'border-good text-good'
+              : st === 'overpaid' ? 'border-warn text-warn'
               : st === 'partial' ? 'border-brand text-brand' : 'border-bad text-bad';
             const text = st === 'paid' ? labels.paid
+              : st === 'overpaid' ? labels.overpaid
               : st === 'partial' ? labels.partial : labels.unpaid;
             return (
               <div className="flex items-baseline justify-between gap-2">

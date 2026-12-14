@@ -23,8 +23,15 @@ export function canDelete(role: Role, o: { payment_status?: string | null }): bo
   return role === 'manager' && (o.payment_status ?? 'pending') !== 'done';
 }
 
-export function canEdit(role: Role, o: { payment_status?: string | null }): boolean {
-  return role === 'manager' || (o.payment_status ?? 'pending') !== 'done';
+/**
+ * Money does not close an order to edits — a paid order still needs its
+ * address fixed and its items swapped. What closes it is the parcel being in
+ * the customer's hands; after that a change is a refund, not an edit.
+ */
+export function canEdit(
+  role: Role, o: { payment_status?: string | null; delivery_status?: string | null }
+): boolean {
+  return role === 'manager' || (o.delivery_status ?? 'pending') !== 'done';
 }
 
 /** Calling off an order nobody has paid for is ordinary work, so an agent

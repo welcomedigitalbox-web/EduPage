@@ -23,6 +23,7 @@ export function orderFormLabels(
     srcChannel: t('or2_src_channel'), pickSrc: t('or2_pick_src'),
     saleType: t('or2_sale_type'), retail: t('or2_retail'), wholesale: t('or2_wholesale'),
     paid: t('pay_paid'), partial: t('pay_partial'), unpaid: t('pay_unpaid'),
+    overpaid: t('pay_overpaid'),
     discAmount: t('or2_disc_amount'), discPercent: t('or2_disc_percent'),
     slip: t('or2_slip'), slipAdd: t('or2_slip_add'), slipView: t('or2_slip_view'),
     slipRemove: t('or2_slip_remove'), uploading: t('or2_uploading'),

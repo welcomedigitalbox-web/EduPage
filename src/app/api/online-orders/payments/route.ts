@@ -88,8 +88,14 @@ export async function POST(req: NextRequest) {
   }
 
   const amount = Number(b.amount ?? 0);
-  if (!b.order_id || !(amount > 0)) {
-    return NextResponse.json({ error: 'an amount above zero is required' }, { status: 400 });
+  if (!b.order_id || !amount) {
+    return NextResponse.json({ error: 'an amount is required' }, { status: 400 });
+  }
+  // A refund is a negative receipt: the sum is what makes the order unpaid
+  // again, so nothing else has to know refunds exist. Giving money back is a
+  // manager's call, same as deleting a receipt.
+  if (amount < 0 && session.role !== 'manager') {
+    return NextResponse.json({ error: 'not allowed' }, { status: 403 });
   }
 
   let channelName: string | null = null;

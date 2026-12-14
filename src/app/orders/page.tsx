@@ -5,7 +5,7 @@ import {
 import { msgrStaff } from '@/lib/staff';
 import { ctx } from '@/lib/server-ctx';
 import { money, num } from '@/components/ui';
-import { paymentState, balanceDue } from '@/lib/order-payment';
+import { paymentState, balanceDue, creditBalance } from '@/lib/order-payment';
 import { Pager } from '@/components/SortHeader';
 import { resolveRange } from '@/lib/range';
 import { RangePicker } from '@/components/RangePicker';
@@ -144,6 +144,7 @@ export default async function Orders({
           const received = Number(o.amount_received ?? 0);
           const pstate = paymentState(Number(o.grand_total ?? 0), received);
           const ptone = pstate === 'paid' ? 'border-good text-good'
+            : pstate === 'overpaid' ? 'border-warn text-warn'
             : pstate === 'partial' ? 'border-brand text-brand' : 'border-bad text-bad';
           return (
             <li key={o.id as string}>
@@ -165,6 +166,7 @@ export default async function Orders({
                   <span>{t(`or2_${o.payment_method}`)}</span>
                   <span className={`rounded border px-1.5 py-0.5 ${ptone}`}>
                     {pstate === 'paid' ? t('pay_paid')
+                      : pstate === 'overpaid' ? t('pay_overpaid')
                       : pstate === 'partial' ? t('pay_partial') : t('pay_unpaid')}
                   </span>
                   <span className="ml-auto">
@@ -211,7 +213,9 @@ export default async function Orders({
               const received = Number(o.amount_received ?? 0);
               const pstate = paymentState(Number(o.grand_total ?? 0), received);
               const due = balanceDue(Number(o.grand_total ?? 0), received);
+              const credit = creditBalance(Number(o.grand_total ?? 0), received);
               const ptone = pstate === 'paid' ? 'border-good text-good'
+                : pstate === 'overpaid' ? 'border-warn text-warn'
                 : pstate === 'partial' ? 'border-brand text-brand' : 'border-bad text-bad';
               return (
                 <tr key={o.id as string} className="border-b border-edge/50 last:border-0 hover:bg-edge/30">
@@ -238,8 +242,14 @@ export default async function Orders({
                   <td className="p-3">
                     <span className={`rounded border px-1.5 py-0.5 text-[11px] ${ptone}`}>
                       {pstate === 'paid' ? t('pay_paid')
+                        : pstate === 'overpaid' ? t('pay_overpaid')
                         : pstate === 'partial' ? t('pay_partial') : t('pay_unpaid')}
                     </span>
+                    {credit > 0 && (
+                      <div className="mt-0.5 text-[11px] text-warn tabular-nums">
+                        +{credit.toLocaleString()}
+                      </div>
+                    )}
                     {due > 0 && (
                       <div className="mt-0.5 text-[11px] text-muted tabular-nums">
                         {due.toLocaleString()}

@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { paymentState, balanceDue } from '@/lib/order-payment';
+import { paymentState, balanceDue, creditBalance } from '@/lib/order-payment';
 
 const FIELD =
   'rounded-lg border border-edge bg-ink p-2 text-sm outline-none focus:border-brand';
@@ -20,6 +20,7 @@ export interface PaymentLabels {
   slip: string; slipAdd: string; uploading: string;
   save: string; saving: string; cancel: string; del: string; delConfirm: string;
   none: string; failed: string; full: string;
+  refund: string; refundAmount: string; overpaid: string;
 }
 
 /**
@@ -46,15 +47,19 @@ export function OrderPayments({
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [refund, setRefund] = useState(false);
   const [f, setF] = useState({
     amount: due, channel_id: '', ref: '', note: '',
     paid_at: '', slips: [] as string[],
   });
+  const over = creditBalance(grandTotal, received);
 
   const fmt = (n: number) => Number(n || 0).toLocaleString();
   const tone = state === 'paid' ? 'border-good text-good'
+    : state === 'overpaid' ? 'border-warn text-warn'
     : state === 'partial' ? 'border-brand text-brand' : 'border-bad text-bad';
   const stateLabel = state === 'paid' ? labels.paid
+    : state === 'overpaid' ? labels.overpaid
     : state === 'partial' ? labels.partial : labels.unpaid;
 
   async function post(body: Record<string, unknown>) {
@@ -97,9 +102,9 @@ export function OrderPayments({
           <div className="tabular-nums">{fmt(received)} MMK</div>
         </div>
         <div>
-          <div className="text-xs text-muted">{labels.due}</div>
+          <div className="text-xs text-muted">{over > 0 ? labels.overpaid : labels.due}</div>
           <div className={`tabular-nums ${due > 0 ? 'text-bad' : 'text-good'}`}>
-            {fmt(due)} MMK
+            {fmt(over > 0 ? over : due)} MMK
           </div>
         </div>
       </div>
@@ -108,7 +113,9 @@ export function OrderPayments({
         <ul className="divide-y divide-edge rounded-lg border border-edge text-sm">
           {rows.map((r) => (
             <li key={r.id} className="flex flex-wrap items-baseline gap-2 p-2">
-              <span className="tabular-nums">{fmt(r.amount)}</span>
+              <span className={`tabular-nums ${Number(r.amount) < 0 ? 'text-bad' : ''}`}>
+                {fmt(r.amount)}
+              </span>
               <span className="text-[11px] text-muted">
                 {[r.channel_name, r.ref, r.paid_at, r.actor_name].filter(Boolean).join(' · ')}
               </span>
@@ -135,23 +142,40 @@ export function OrderPayments({
       )}
       {rows.length === 0 && <p className="text-xs text-muted">{labels.none}</p>}
 
-      {!open && due > 0 && (
-        <button className="btn-primary text-sm" onClick={() => {
-          setF((p) => ({ ...p, amount: due })); setOpen(true);
-        }}>{labels.add}</button>
+      {!open && (
+        <div className="flex flex-wrap gap-2">
+          {due > 0 && (
+            <button className="btn-primary text-sm" onClick={() => {
+              setRefund(false);
+              setF((p) => ({ ...p, amount: due }));
+              setOpen(true);
+            }}>{labels.add}</button>
+          )}
+          {isManager && received > 0 && (
+            <button className="btn text-sm" onClick={() => {
+              setRefund(true);
+              setF((p) => ({ ...p, amount: over > 0 ? over : 0 }));
+              setOpen(true);
+            }}>{labels.refund}</button>
+          )}
+        </div>
       )}
 
       {open && (
         <div className="space-y-3 rounded-lg border border-edge p-3">
           <div className="grid gap-2 sm:grid-cols-2">
             <label className="block">
-              <span className="mb-1 block text-[11px] text-muted">{labels.amount}</span>
+              <span className="mb-1 block text-[11px] text-muted">
+                {refund ? labels.refundAmount : labels.amount}
+              </span>
               <div className="flex gap-1">
                 <input className={`min-w-0 flex-1 ${FIELD}`} type="number" min={0} step="any"
                   inputMode="decimal" value={f.amount}
                   onChange={(e) => setF({ ...f, amount: Number(e.target.value) })} />
                 <button className="btn shrink-0 text-xs"
-                  onClick={() => setF({ ...f, amount: due })}>{labels.full}</button>
+                  onClick={() => setF({ ...f, amount: refund ? (over > 0 ? over : received) : due })}>
+                  {labels.full}
+                </button>
               </div>
             </label>
             <label className="block">
@@ -210,7 +234,12 @@ export function OrderPayments({
           <div className="flex gap-2">
             <button className="btn-primary text-sm" disabled={busy || !(f.amount > 0)}
               onClick={async () => {
-                const ok = await post({ order_id: orderId, ...f });
+                // The form always takes a positive number; a refund is stored
+                // as the negative receipt it is.
+                const ok = await post({
+                  order_id: orderId, ...f,
+                  amount: refund ? -Math.abs(f.amount) : f.amount,
+                });
                 if (ok) {
                   setOpen(false);
                   setF({ amount: 0, channel_id: '', ref: '', note: '', paid_at: '', slips: [] });
