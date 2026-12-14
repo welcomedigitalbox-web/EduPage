@@ -348,8 +348,13 @@ export default async function OrderPage({
                   <li key={h.id as string}>
                     {h.track === 'payment' ? t('or2_pay_track')
                       : h.track === 'delivery' ? t('or2_del_track')
-                      : h.track === 'amount' ? t('or2_amount_track') : t('or2_status')}
-                    : {h.track === 'amount' ? (
+                      : h.track === 'amount' ? t('or2_amount_track')
+                      : h.track === 'money' ? t('or2_money_track') : t('or2_status')}
+                    : {h.track === 'money' ? (
+                      <span className={`tabular-nums ${Number(h.to_state) < 0 ? 'text-bad' : 'text-slate-900'}`}>
+                        {Number(h.to_state) > 0 ? '+' : ''}{Number(h.to_state ?? 0).toLocaleString()}
+                      </span>
+                    ) : h.track === 'amount' ? (
                       <>
                         {Number(h.from_state ?? 0).toLocaleString()} →{' '}
                         <span className="text-slate-900 tabular-nums">

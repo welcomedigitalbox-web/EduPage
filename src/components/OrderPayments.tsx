@@ -147,14 +147,14 @@ export function OrderPayments({
 
       {!open && (
         <div className="flex flex-wrap gap-2">
-          {due > 0 && (
+          {(due > 0 || over > 0) && (
             <button className="btn-primary text-sm" onClick={() => {
               setRefund(false);
               setF((p) => ({ ...p, amount: due }));
               setOpen(true);
             }}>{labels.add}</button>
           )}
-          {isManager && received > 0 && (
+          {(received > 0 || over > 0) && (
             <button className="btn text-sm" onClick={() => {
               setRefund(true);
               setF((p) => ({ ...p, amount: over > 0 ? over : 0 }));

@@ -92,11 +92,10 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'an amount is required' }, { status: 400 });
   }
   // A refund is a negative receipt: the sum is what makes the order unpaid
-  // again, so nothing else has to know refunds exist. Giving money back is a
-  // manager's call, same as deleting a receipt.
-  if (amount < 0 && session.role !== 'manager') {
-    return NextResponse.json({ error: 'not allowed' }, { status: 403 });
-  }
+  // again, so nothing else has to know refunds exist. Agents record them too —
+  // they are the ones on the phone to the customer — and what keeps that safe
+  // is the trail, not a locked button: every row carries who and when, it
+  // shows up in the order's history below, and only a manager can delete one.
 
   let channelName: string | null = null;
   if (b.channel_id) {
@@ -118,6 +117,17 @@ export async function POST(req: NextRequest) {
     actor_name: session.name || session.email,
   });
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+
+  // Money in or out is a fact about the order, so it belongs in the same
+  // history as the status steps rather than only in the payments list.
+  await db.from('msgr_order_events').insert({
+    order_id: b.order_id,
+    track: 'money',
+    from_state: null,
+    to_state: String(Math.round(amount)),
+    actor_id: session.uid,
+    actor_name: session.name || session.email,
+  });
 
   const received = await resync(b.order_id);
   return NextResponse.json({ ok: true, received });
