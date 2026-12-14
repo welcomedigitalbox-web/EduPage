@@ -173,14 +173,19 @@ export function OrderForm({
   // the total. Setting it once when the method was picked left it stale the
   // moment a line was added, which is how a transfer order ended up showing
   // nothing received and hiding the wallet and slip fields.
+  // On an EDIT it must not run at all: money already received is a receipt
+  // with a date, a slip and a name on it. Letting a lowered price quietly
+  // rewrite it down is how 10,000 MMK left the books with no refund recorded.
   useEffect(() => {
+    if (orderId) return;
     const need = requiredAdvance(f.payment_method, money.grand_total);
     if (need !== null && need !== f.advance_payment) {
       setF((p) => ({ ...p, advance_payment: need }));
     }
-  }, [f.payment_method, money.grand_total, f.advance_payment]);
+  }, [orderId, f.payment_method, money.grand_total, f.advance_payment]);
 
-  const advanceLocked = f.payment_method !== 'deposit';
+  // Received money is edited in the payments panel, never here.
+  const advanceLocked = !!orderId || f.payment_method !== 'deposit';
   // Anything but COD means money is expected, so ask where it came from and
   // for the slip — without waiting for an amount to appear first.
   const expectsPayment = f.payment_method === 'deposit' || f.payment_method === 'transfer';

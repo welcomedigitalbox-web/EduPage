@@ -7,7 +7,11 @@
 -- credit to return. It is listed with that credit until a refund (a negative
 -- row in msgr_order_payments) brings the balance back to nothing.
 
-create or replace view v_msgr_receivables as
+-- `create or replace view` cannot add a column in the middle of the list, so
+-- the view is dropped first. Nothing else depends on it.
+drop view if exists v_msgr_receivables cascade;
+
+create view v_msgr_receivables as
 select
   o.id                as order_id,
   ('EBH-' || lpad(o.order_no::text, 5, '0')) as order_ref,

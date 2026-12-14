@@ -176,7 +176,10 @@ export async function saveOrder(
     const { error: itemErr } = await db.from('msgr_order_items')
       .insert(items.map((i) => ({ ...i, order_id: input.id })));
     if (itemErr) throw new Error(itemErr.message);
-    await syncAdvanceReceipt(input.id, input, slips);
+    // Receipts are deliberately NOT touched on an edit. Money that came in is
+    // its own record; if the price drops below it the order shows the excess
+    // as credit and a manager refunds it from the payments panel, which leaves
+    // a trail. Rewriting the advance row here would erase the money instead.
     return input.id;
   }
 
