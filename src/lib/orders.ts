@@ -11,6 +11,8 @@ export interface OrderItem {
   unit_price: number;
   qty: number;
   line_total: number;
+  /** The seller said this product is not in the POS catalogue yet. */
+  off_catalog?: boolean;
 }
 
 export interface OrderInput {
@@ -82,6 +84,7 @@ export async function saveOrder(
       unit_price: Number(i.unit_price || 0),
       qty: Number(i.qty || 0),
       line_total: Number(i.unit_price || 0) * Number(i.qty || 0),
+      off_catalog: !i.product_id && !!i.off_catalog,
       sort_order: idx,
     }));
   if (!items.length) throw new Error('an order needs at least one line');

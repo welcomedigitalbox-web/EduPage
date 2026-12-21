@@ -232,6 +232,7 @@ export function OrderForm({
             unit_price: Number(l.unit_price || 0),
             qty: Number(l.qty || 0),
             line_total: Number(l.unit_price || 0) * Number(l.qty || 0),
+            off_catalog: !l.product_id && !!l.off_catalog,
           })),
       }),
     });
