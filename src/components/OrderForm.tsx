@@ -15,12 +15,14 @@ const BAD = 'border-bad focus:border-bad';
 
 export interface Line {
   barcode: string; description: string; unit_price: number | ''; qty: number | '';
+  off_catalog?: boolean;
   product_id?: string | null; variant_id?: string | null;
 }
 
 export interface OrderFormLabels {
   customer: string; name: string; phone: string; city: string; address: string;
   shop: string; pickShop: string; items: string; barcode: string; description: string;
+  offCatalog: string;
   unitPrice: string; qty: string; lineTotal: string; addLine: string; removeLine: string;
   money: string; subtotal: string; discount: string; deliveryFee: string; grandTotal: string;
   payment: string; pendingPay: string; cod: string; deposit: string; transfer: string;
@@ -108,7 +110,7 @@ export function OrderForm({
   const [lines, setLines] = useState<Line[]>(
     initial.items?.length
       ? initial.items
-      : [{ barcode: '', description: '', unit_price: '', qty: 1, product_id: null, variant_id: null }]
+      : [{ barcode: '', description: '', unit_price: '', qty: 1, product_id: null, variant_id: null, off_catalog: false }]
   );
   type Cat = { product_id: string; variant_id: string | null; label: string; sku: string; price: number };
   const [catalog, setCatalog] = useState<Cat[]>([]);
@@ -317,14 +319,14 @@ export function OrderForm({
 
         <div className="space-y-3">
           {lines.map((l, i) => (
-            <div key={i} className="grid gap-2 border-b border-edge/60 pb-3 last:border-0 sm:grid-cols-[14rem_1fr_7rem_5rem_7rem_2rem]">
+            <div key={i} className="grid gap-2 border-b border-edge/60 pb-3 last:border-0 sm:grid-cols-[14rem_1fr_7rem_5rem_7rem_6rem_2rem]">
               <ItemPicker
                 catalog={catalog}
                 value={l.barcode}
                 linked={!!l.product_id}
                 placeholder="Search product"
                 onPick={(c, text) => c
-                  ? setLine(i, { barcode: c.sku, product_id: c.product_id, variant_id: c.variant_id, description: c.label, unit_price: c.price })
+                  ? setLine(i, { barcode: c.sku, product_id: c.product_id, variant_id: c.variant_id, description: c.label, unit_price: c.price, off_catalog: false })
                   : setLine(i, { barcode: text, product_id: null, variant_id: null })} />
               <input className={INPUT} placeholder={labels.description} value={l.description}
                 onChange={(e) => setLine(i, { description: e.target.value })} />
@@ -337,6 +339,11 @@ export function OrderForm({
               <div className="flex items-center justify-end px-2 text-sm tabular-nums text-muted">
                 {fmt(Number(l.unit_price || 0) * Number(l.qty || 0))}
               </div>
+              <label className={`flex items-center gap-1 px-1 text-[11px] ${l.product_id ? 'invisible' : 'text-muted'}`}>
+                <input type="checkbox" checked={!!l.off_catalog}
+                  onChange={(e) => setLine(i, { off_catalog: e.target.checked })} />
+                {labels.offCatalog}
+              </label>
               <button className="btn text-xs" aria-label={labels.removeLine}
                 onClick={() => setLines((p) => p.filter((_, idx) => idx !== i))}>✕</button>
             </div>
@@ -344,7 +351,7 @@ export function OrderForm({
         </div>
 
         <button className="btn mt-3 text-xs"
-          onClick={() => setLines((p) => [...p, { barcode: '', description: '', unit_price: '', qty: 1, product_id: null, variant_id: null }])}>
+          onClick={() => setLines((p) => [...p, { barcode: '', description: '', unit_price: '', qty: 1, product_id: null, variant_id: null, off_catalog: false }])}>
           + {labels.addLine}
         </button>
 

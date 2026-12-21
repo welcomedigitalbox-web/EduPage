@@ -9,6 +9,13 @@ export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
 export interface RuleLine {
   description: string; unit_price: number | ''; qty: number | '';
+  /** Set once the line is picked from the POS catalogue. Without it nothing
+   *  downstream knows what was actually sold: stock does not move and the
+   *  sale carries no cost, so it reads as pure margin. */
+  product_id?: string | null;
+  /** Deliberately sold off-catalogue. The person taking the order has to say
+   *  so, and finance sees it in the gap report rather than being surprised. */
+  off_catalog?: boolean;
 }
 
 export interface RuleInput {
@@ -105,6 +112,10 @@ export function validateOrder(input: RuleInput): Partial<Record<FieldKey, string
   else if (lines.some((l) => Number(l.qty || 0) <= 0)) e.items = 'bad_qty';
   else if (lines.some((l) => Number(l.unit_price || 0) < 0)) e.items = 'bad_price';
   else if (m.subtotal <= 0) e.items = 'zero_total';
+  // A typed-in name matches no product, so the sale carries no cost and
+  // moves no stock. Pick it from the catalogue, or say outright that it is
+  // not in there yet.
+  else if (lines.some((l) => !l.product_id && !l.off_catalog)) e.items = 'unlinked';
 
   const dv = Number(input.discount_value ?? input.discount ?? 0);
   if (dv < 0) e.discount_value = 'negative';

@@ -11,6 +11,7 @@ export function orderFormLabels(
     pickShop: t('or2_pick_shop'), items: t('or2_items'), barcode: t('or2_barcode'),
     description: t('or2_desc'), unitPrice: t('or2_unit_price'), qty: t('or2_qty'),
     lineTotal: t('or2_line_total'), addLine: t('or2_add_line'), removeLine: t('or2_remove_line'),
+    offCatalog: t('ord_offCatalog'),
     money: t('or2_money'), subtotal: t('or2_subtotal'), discount: t('or2_discount'),
     deliveryFee: t('or2_delivery_fee'), grandTotal: t('or2_grand_total'),
     payment: t('or2_payment'), pendingPay: t('or2_pending'),
@@ -34,6 +35,7 @@ export function orderFormLabels(
     errors: {
       required: t('ove_required'), bad_phone: t('ove_bad_phone'),
       no_lines: t('ove_no_lines'), bad_qty: t('ove_bad_qty'),
+      unlinked: t('ove_unlinked'),
       bad_price: t('ove_bad_price'), zero_total: t('ove_zero_total'),
       negative: t('ove_negative'), over_subtotal: t('ove_over_subtotal'),
       over_total: t('ove_over_total'), cod_no_advance: t('ove_cod_no_advance'),

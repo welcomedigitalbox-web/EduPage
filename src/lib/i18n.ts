@@ -271,6 +271,11 @@ const D: Dict = {
   ove_required: ['ဖြည့်ရန် လိုအပ်ပါတယ်', 'Required'],
   ove_bad_phone: ['ဖုန်းနံပါတ် မှားနေပါတယ် (09xxxxxxxxx)', 'Not a valid Myanmar number (09xxxxxxxxx)'],
   ove_no_lines: ['ပစ္စည်း အနည်းဆုံး တစ်ခု ထည့်ပါ', 'Add at least one item'],
+  ove_unlinked: [
+    'ပစ္စည်းကို စာရင်းထဲက ရွေးပါ — မရှိသေးရင် "စာရင်းမှာ မရှိ" ကို အမှန်ခြစ်ပါ',
+    'Pick the product from the catalogue — if it is not in there yet, tick "not in catalogue"',
+  ],
+  ord_offCatalog: ['စာရင်းမှာ မရှိ', 'not in catalogue'],
   ove_bad_qty: ['အရေအတွက် ၀ ထက် များရပါမယ်', 'Quantity must be more than 0'],
   ove_bad_price: ['စျေးနှုန်း အနုတ် မဖြစ်ရပါ', 'Price cannot be negative'],
   ove_zero_total: ['စျေးနှုန်း ထည့်ပါ', 'Enter a price'],
