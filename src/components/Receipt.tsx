@@ -5,6 +5,9 @@ export interface ReceiptLine { qty: string; name: string; price: string; total: 
 
 export interface ReceiptData {
   shopName: string;
+  /** The branch that shipped it, and its address. */
+  branch?: string | null;
+  address_line?: string | null;
   phone?: string | null;
   note?: string | null;
   footer?: string | null;
@@ -32,6 +35,12 @@ export function ReceiptBody({ data, labels }: {
     <div id="receipt" className="rounded-2xl bg-white p-5 text-[13px] text-slate-900 shadow-xl">
       <div className="text-center">
         <div className="text-base font-bold">{data.shopName}</div>
+        {data.branch ? (
+          <div className="text-[11px] font-medium text-slate-700">{data.branch}</div>
+        ) : null}
+        {data.address_line ? (
+          <div className="text-[11px] text-slate-600">{data.address_line}</div>
+        ) : null}
         {data.phone ? <div className="text-[11px] text-slate-500">{data.phone}</div> : null}
         {data.note ? (
           <div className="mt-1 whitespace-pre-wrap text-[11px] text-slate-500">{data.note}</div>

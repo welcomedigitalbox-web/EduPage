@@ -11,6 +11,7 @@ import { PageConnect } from '@/components/PageConnect';
 import { SalesPeople } from '@/components/SalesPeople';
 import { OrderChannels } from '@/components/OrderChannels';
 import { salesPeople, orderChannels, shops as fulfilmentShops } from '@/lib/orders';
+import { Shops } from '@/components/Shops';
 import { paymentChannels } from '@/lib/orders';
 
 export const dynamic = 'force-dynamic';
@@ -27,7 +28,7 @@ export default async function Settings() {
   const { data: fx } = await admin()
     .from('msgr_fx_rates').select('date,mmk_per_usd,note').order('date', { ascending: false }).limit(90);
   const [channels, sellers, shopList, srcChannels] = await Promise.all([
-    paymentChannels({ all: true }), salesPeople({ all: true }), fulfilmentShops(),
+    paymentChannels({ all: true }), salesPeople({ all: true }), fulfilmentShops({ all: true }),
     orderChannels({ all: true }),
   ]);
   const users = await msgrStaff();
@@ -144,6 +145,22 @@ export default async function Settings() {
             edit: t('sp_edit'), del: t('sp_del'), enable: t('sp_enable'),
             disable: t('sp_disable'), disabled: t('sp_disabled'),
             empty: t('sp_empty'), inUse: t('sp_in_use'),
+          }}
+        />
+      </section>
+
+      <section className="space-y-3 lg:col-span-2">
+        <Shops
+          rows={shopList as never}
+          labels={{
+            title: t('sh_title'), sub: t('sh_sub'), namePh: t('sh_name_ph'),
+            regionPh: t('sh_region_ph'), addressPh: t('sh_address_ph'),
+            phonePh: t('sh_phone_ph'), receiptNamePh: t('sh_receipt_name_ph'),
+            receiptFooterPh: t('sh_receipt_footer_ph'),
+            add: t('sp_add'), save: t('sp_save'), cancel: t('sp_cancel'),
+            edit: t('sp_edit'), del: t('sp_del'), enable: t('sp_enable'),
+            disable: t('sp_disable'), disabled: t('sp_disabled'),
+            empty: t('sp_empty'), inUse: t('sh_in_use'),
           }}
         />
       </section>

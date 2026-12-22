@@ -11,8 +11,6 @@ export interface OrderItem {
   unit_price: number;
   qty: number;
   line_total: number;
-  /** The seller said this product is not in the POS catalogue yet. */
-  off_catalog?: boolean;
 }
 
 export interface OrderInput {
@@ -84,7 +82,6 @@ export async function saveOrder(
       unit_price: Number(i.unit_price || 0),
       qty: Number(i.qty || 0),
       line_total: Number(i.unit_price || 0) * Number(i.qty || 0),
-      off_catalog: !i.product_id && !!i.off_catalog,
       sort_order: idx,
     }));
   if (!items.length) throw new Error('an order needs at least one line');
@@ -266,10 +263,13 @@ async function syncAdvanceReceipt(orderId: string, input: OrderInput, slips: str
   else await db.from('msgr_order_payments').insert(row);
 }
 
-export async function shops() {
-  const { data } = await admin()
-    .from('msgr_shops').select('id,name,region,address')
-    .eq('is_active', true).order('sort_order');
+export async function shops(opts: { all?: boolean } = {}) {
+  let q = admin()
+    .from('msgr_shops')
+    .select('id,name,region,address,phone,receipt_name,receipt_footer,is_active')
+    .order('sort_order').order('name');
+  if (!opts.all) q = q.eq('is_active', true);
+  const { data } = await q;
   return data ?? [];
 }
 
@@ -427,7 +427,7 @@ export async function orderDetail(id: string) {
   const db = admin();
   const { data: order } = await db
     .from('msgr_orders')
-    .select('*, msgr_shops(name,region), msgr_payment_channels(name,kind)')
+    .select('*, msgr_shops(name,region,address,phone,receipt_name,receipt_footer), msgr_payment_channels(name,kind)')
     .eq('id', id).maybeSingle();
   if (!order) return null;
   const { data: items } = await db
