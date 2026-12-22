@@ -51,7 +51,12 @@ html[lang="my"] .label { line-height: 1.6; }
 /* Printing an order should give a plain sheet, not the app chrome. */
 @media print {
   body { background: #fff !important; color: #000 !important; }
-  aside, nav, header.app-header { display: none !important; }
+  /* On an 80mm page the viewport is phone-width, so the MOBILE header and
+     drawer render — hidden, but still holding their space, which is what
+     pushed the receipt a third of the way down the roll. They have to be
+     taken out of the layout, not just made invisible. */
+  aside, nav, header { display: none !important; }
+  main { padding: 0 !important; }
   .card { border-color: #ccc !important; background: #fff !important; break-inside: avoid; }
   .text-muted { color: #555 !important; }
 }

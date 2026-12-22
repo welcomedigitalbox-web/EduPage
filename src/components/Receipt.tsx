@@ -15,6 +15,10 @@ export interface ReceiptData {
   date: string;
   customer: string;
   customerPhone?: string | null;
+  /** The town only. A courier reads the full address off the parcel label;
+   *  on the customer's own copy it is noise, and it is where a pasted
+   *  Messenger blob ends up looking like a mistake. */
+  city?: string | null;
   address?: string | null;
   lines: ReceiptLine[];
   money: [label: string, value: string, strong?: boolean][];
@@ -58,9 +62,7 @@ export function ReceiptBody({ data, labels }: {
         {data.customerPhone ? (
           <div className="text-slate-600">{data.customerPhone}</div>
         ) : null}
-        {data.address ? (
-          <div className="whitespace-pre-wrap text-slate-600">{data.address}</div>
-        ) : null}
+        {data.city ? <div className="text-slate-600">{data.city}</div> : null}
       </div>
 
       <table className="w-full border-t border-slate-200 text-[12px]">
