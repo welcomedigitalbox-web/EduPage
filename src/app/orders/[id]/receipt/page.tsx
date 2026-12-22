@@ -38,9 +38,21 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
       : []),
   ];
 
+  // The branch that ships the parcel is the branch on the slip inside it.
+  // Anything the branch does not fill in falls back to the business-wide
+  // settings, so a new shop works before anyone edits it.
+  const shop = order.msgr_shops as {
+    name?: string; address?: string | null; phone?: string | null;
+    receipt_name?: string | null; receipt_footer?: string | null;
+  } | null;
   const shopName = settings.receipt_shop_name || settings.business_name;
+  const branchName = shop?.receipt_name || shop?.name || null;
+  const branchAddress = shop?.address || null;
+  const branchPhone = shop?.phone || settings.receipt_phone || null;
+  const footer = shop?.receipt_footer || settings.receipt_footer || null;
   const text = [
-    shopName, settings.receipt_phone || null, settings.receipt_note || null, '',
+    shopName, branchName, branchAddress, branchPhone,
+    settings.receipt_note || null, '',
     `${ref} · ${dateStr}`,
     `${t('rc_to')}: ${order.customer_name as string}`,
     order.phone ? (order.phone as string) : null,
@@ -50,7 +62,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
     '',
     ...money.map(([k, v]) => `${k}: ${v}`),
     order.delivery_method ? `${t('or2_delivery_method')}: ${order.delivery_method as string}` : null,
-    '', settings.receipt_footer || null,
+    '', footer,
   ].filter((l) => l !== null).join('\n');
 
   return (
@@ -62,9 +74,11 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
       <ReceiptBody
         data={{
           shopName,
-          phone: settings.receipt_phone,
+          branch: branchName,
+          address_line: branchAddress,
+          phone: branchPhone,
           note: settings.receipt_note,
-          footer: settings.receipt_footer,
+          footer,
           ref, date: dateStr,
           customer: order.customer_name as string,
           customerPhone: (order.phone as string) ?? null,
@@ -87,7 +101,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
         <SaveImage targetId="receipt" filename={`${ref}-receipt`}
           labels={{ save: t('or2_save_jpg'), saving: t('or2_saving_jpg'),
                     failed: t('or2_jpg_failed') }} />
-        <CopyOrder text={text}
+        <CopyOrder text={text} printTarget="receipt"
           labels={{ copy: t('or2_copy'), copied: t('or2_copied'), print: t('or2_print') }} />
       </div>
       <p className="text-center text-[11px] text-muted print:hidden">{t('rc_hint')}</p>
