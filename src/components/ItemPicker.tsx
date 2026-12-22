@@ -6,9 +6,15 @@ export type Cat = {
   label: string; sku: string; price: number;
 };
 
-/** Staff type the product name, not a code - so the line is only linked to a
- *  product once someone picks it from this list. An unlinked line still
- *  sells, it just moves no stock, and the marker says so. */
+/**
+ * Staff type the product name, or scan it. A barcode scanner is just a
+ * keyboard that types the code very fast and presses Enter, so an exact SKU
+ * match is taken on the spot and Enter takes the only hit — without that, a
+ * scan filled the box and then sat there waiting for a mouse.
+ *
+ * A line is linked to a product only when it came from this list. An unlinked
+ * line still sells, it just moves no stock, and the marker says so.
+ */
 export function ItemPicker({ catalog, value, onPick, placeholder, linked }: {
   catalog: Cat[];
   value: string;
@@ -18,6 +24,17 @@ export function ItemPicker({ catalog, value, onPick, placeholder, linked }: {
 }) {
   const [q, setQ] = useState('');
   const [open, setOpen] = useState(false);
+
+  /** Scanners type the whole code in a few milliseconds and finish with Enter. */
+  function take(c: Cat) { onPick(c, c.label); setQ(c.label); setOpen(false); }
+
+  function typed(text: string) {
+    setQ(text); setOpen(true); onPick(null, text);
+    const code = text.trim().toLowerCase();
+    if (code.length < 4) return;
+    const exact = catalog.filter((c) => (c.sku ?? '').toLowerCase() === code);
+    if (exact.length === 1) take(exact[0]);
+  }
 
   const hits = useMemo(() => {
     const k = q.trim().toLowerCase();
@@ -36,7 +53,13 @@ export function ItemPicker({ catalog, value, onPick, placeholder, linked }: {
         value={open ? q : value}
         onFocus={() => { setQ(value); setOpen(true); }}
         onBlur={() => setTimeout(() => setOpen(false), 150)}
-        onChange={(e) => { setQ(e.target.value); setOpen(true); onPick(null, e.target.value); }} />
+        onChange={(e) => typed(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key !== 'Enter') return;
+          // Enter inside the form would submit the order; here it picks.
+          e.preventDefault();
+          if (hits.length) take(hits[0]);
+        }} />
       {!linked && value.trim() !== '' && (
         <span className="pointer-events-none absolute right-2 top-2.5 text-[10px] text-bad">
           no product
@@ -49,7 +72,7 @@ export function ItemPicker({ catalog, value, onPick, placeholder, linked }: {
               <button type="button"
                 className="block w-full px-2 py-1.5 text-left hover:bg-ink"
                 onMouseDown={(e) => e.preventDefault()}
-                onClick={() => { onPick(c, c.label); setOpen(false); }}>
+                onClick={() => take(c)}>
                 <span>{c.label}</span>
                 {c.sku ? <span className="ml-2 text-[11px] text-muted">{c.sku}</span> : null}
                 <span className="ml-2 text-[11px] text-muted">{c.price.toLocaleString()}</span>
