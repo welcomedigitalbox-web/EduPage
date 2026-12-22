@@ -170,7 +170,7 @@ export default async function Orders({
                       : pstate === 'partial' ? t('pay_partial') : t('pay_unpaid')}
                   </span>
                   <span className="ml-auto">
-                    {new Date(`${o.order_date}T00:00:00`).toLocaleDateString(lang === 'en' ? 'en-GB' : 'my-MM')}
+                    {new Date(`${o.order_date}T00:00:00`).toLocaleDateString(lang === 'en' ? 'en-GB' : 'my-MM-u-nu-latn')}
                   </span>
                 </div>
                 <div className="text-[11px] text-muted">
@@ -274,7 +274,7 @@ export default async function Orders({
                     </span>
                   </td>
                   <td className="p-3 text-xs text-muted">
-                    {new Date(`${o.order_date}T00:00:00`).toLocaleDateString(lang === 'en' ? 'en-GB' : 'my-MM')}
+                    {new Date(`${o.order_date}T00:00:00`).toLocaleDateString(lang === 'en' ? 'en-GB' : 'my-MM-u-nu-latn')}
                   </td>
                   <td className="p-3 text-right tabular-nums">{money(Number(o.grand_total))}</td>
                 </tr>

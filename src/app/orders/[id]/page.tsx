@@ -115,7 +115,7 @@ export default async function OrderPage({
   const advance = Number(order.advance_payment ?? 0);
   const balance = Number(order.grand_total ?? 0) - advance;
   const dateStr = new Date(`${order.order_date}T00:00:00`)
-    .toLocaleDateString(lang === 'en' ? 'en-GB' : 'my-MM');
+    .toLocaleDateString(lang === 'en' ? 'en-GB' : 'my-MM-u-nu-latn');
 
   // The same four cards, flattened for Viber. Anything that is empty on screen
   // is left out here too, so the message stays short enough to read on a phone.

@@ -20,7 +20,7 @@ export default async function CardPage({ params }: { params: Promise<{ id: strin
   const ref = `EBH-${String(order.order_no).padStart(5, '0')}`;
   const fmt = (n: unknown) => Number(n ?? 0).toLocaleString();
   const dateStr = new Date(`${order.order_date}T00:00:00`)
-    .toLocaleDateString(lang === 'en' ? 'en-GB' : 'my-MM');
+    .toLocaleDateString(lang === 'en' ? 'en-GB' : 'my-MM-u-nu-latn');
   const shop = order.msgr_shops as { name?: string } | null;
   const channel = (order.msgr_payment_channels as { name?: string } | null)?.name;
   const advance = Number(order.advance_payment ?? 0);

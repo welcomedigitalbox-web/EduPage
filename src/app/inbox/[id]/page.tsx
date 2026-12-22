@@ -75,7 +75,7 @@ export default async function Thread({ params }: { params: Promise<{ id: string 
                     {ai && 'confidence' in ai
                       ? ` · ${Math.round(Number(ai.confidence) * 100)}% · ${String(ai.intent ?? '')}`
                       : ''}
-                    {' · '}{new Date(m.sent_at).toLocaleString(lang === 'en' ? 'en-GB' : 'my-MM')}
+                    {' · '}{new Date(m.sent_at).toLocaleString(lang === 'en' ? 'en-GB' : 'my-MM-u-nu-latn')}
                   </div>
                 </div>
               </div>

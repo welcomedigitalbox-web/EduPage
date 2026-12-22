@@ -21,7 +21,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
   const ref = `EBH-${String(order.order_no).padStart(5, '0')}`;
   const fmt = (n: unknown) => Number(n ?? 0).toLocaleString();
   const dateStr = new Date(`${order.order_date}T00:00:00`)
-    .toLocaleDateString(lang === 'en' ? 'en-GB' : 'my-MM');
+    .toLocaleDateString(lang === 'en' ? 'en-GB' : 'my-MM-u-nu-latn');
   const advance = Number(order.advance_payment ?? 0);
   const balance = Number(order.grand_total ?? 0) - advance;
 

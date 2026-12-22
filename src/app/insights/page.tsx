@@ -71,7 +71,7 @@ export default async function Insights({
   const pagerLabels = { prev: t('pg_prev'), next: t('pg_next'), of: t('pg_of') };
 
   const fmtDate = (iso: string) =>
-    new Date(iso).toLocaleDateString(lang === 'en' ? 'en-GB' : 'my-MM',
+    new Date(iso).toLocaleDateString(lang === 'en' ? 'en-GB' : 'my-MM-u-nu-latn',
       { month: 'short', day: 'numeric' });
 
   return (
