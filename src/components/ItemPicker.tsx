@@ -4,6 +4,8 @@ import { useMemo, useState } from 'react';
 export type Cat = {
   product_id: string; variant_id: string | null;
   label: string; sku: string; price: number;
+  /** Supplier, internal and carton barcodes — anything that points here. */
+  codes?: string[];
 };
 
 /**
@@ -32,7 +34,9 @@ export function ItemPicker({ catalog, value, onPick, placeholder, linked }: {
     setQ(text); setOpen(true); onPick(null, text);
     const code = text.trim().toLowerCase();
     if (code.length < 4) return;
-    const exact = catalog.filter((c) => (c.sku ?? '').toLowerCase() === code);
+    const exact = catalog.filter((c) =>
+      (c.sku ?? '').toLowerCase() === code
+      || (c.codes ?? []).some((b) => b.toLowerCase() === code));
     if (exact.length === 1) take(exact[0]);
   }
 
@@ -41,7 +45,9 @@ export function ItemPicker({ catalog, value, onPick, placeholder, linked }: {
     if (k.length < 2) return [];
     return catalog
       .filter((c) =>
-        c.label.toLowerCase().includes(k) || (c.sku ?? '').toLowerCase().includes(k))
+        c.label.toLowerCase().includes(k)
+        || (c.sku ?? '').toLowerCase().includes(k)
+        || (c.codes ?? []).some((b) => b.toLowerCase().includes(k)))
       .slice(0, 20);
   }, [q, catalog]);
 
