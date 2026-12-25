@@ -24,7 +24,7 @@ export async function getSettings(): Promise<BotSettings> {
   return (data ?? {
     is_enabled: true, business_name: 'My Shop', default_store_id: null,
     fulfilment_store_ids: [],
-    quote_stock: true, max_kb_products: 120, language: 'my',
+    quote_stock: true, require_catalog_item: false, max_kb_products: 120, language: 'my',
     persona: 'Friendly, concise Burmese shop assistant.', greeting: null,
     handoff_message: 'ဒီအကြောင်းလေးကို သေချာစစ်ပြီး admin မှ မကြာခင် ပြန်ဖြေပေးပါမယ်ရှင် 🙏',
     ad_currency: 'USD', mmk_per_usd: 4500,

@@ -23,6 +23,7 @@ export function orderFormLabels(
     srcChannel: t('or2_src_channel'), pickSrc: t('or2_pick_src'),
     saleType: t('or2_sale_type'), retail: t('or2_retail'), wholesale: t('or2_wholesale'),
     trackingNo: t('or2_tracking'), trackingPh: t('or2_tracking_ph'),
+    offCatalog: t('or2_off_catalog'), offCatalogHint: t('or2_off_catalog_hint'),
     paid: t('pay_paid'), partial: t('pay_partial'), unpaid: t('pay_unpaid'),
     overpaid: t('pay_overpaid'),
     discAmount: t('or2_disc_amount'), discPercent: t('or2_disc_percent'),
@@ -35,6 +36,7 @@ export function orderFormLabels(
     errors: {
       required: t('ove_required'), bad_phone: t('ove_bad_phone'),
       no_lines: t('ove_no_lines'), bad_qty: t('ove_bad_qty'),
+      pick_product: t('ove_pick_product'),
       bad_price: t('ove_bad_price'), zero_total: t('ove_zero_total'),
       negative: t('ove_negative'), over_subtotal: t('ove_over_subtotal'),
       over_total: t('ove_over_total'), cod_no_advance: t('ove_cod_no_advance'),

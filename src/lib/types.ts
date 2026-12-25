@@ -64,6 +64,9 @@ export interface BotSettings {
   default_store_id: string | null;
   fulfilment_store_ids: string[];
   quote_stock: boolean;
+  /** Refuse an order line that is not a warehouse product. Off while the
+   *  stock figures are still being cleaned up; on once they are trusted. */
+  require_catalog_item: boolean;
   max_kb_products: number;
   language: string;
   persona: string;

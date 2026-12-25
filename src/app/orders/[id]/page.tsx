@@ -91,6 +91,11 @@ export default async function OrderPage({
               description: i.description as string,
               unit_price: Number(i.unit_price),
               qty: Number(i.qty),
+              // Without these an edit would lose the product behind the line
+              // and the order would stop moving stock.
+              product_id: (i.product_id as string) ?? null,
+              variant_id: (i.variant_id as string) ?? null,
+              off_catalog: !!i.off_catalog,
             })),
           }}
           labels={orderFormLabels(t)}

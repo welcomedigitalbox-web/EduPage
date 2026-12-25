@@ -75,6 +75,7 @@ export default async function Settings() {
           labels={{
             enabled: L('se_enabled'), business: L('se_business'), store: L('se_store'),
             storeHint: L('se_store_hint'), pick: L('se_pick'), quoteStock: L('se_quote_stock'),
+            requireCatalog: L('se_require_catalog'), requireCatalogHint: L('se_require_catalog_hint'),
             stores: L('se_stores'), storesHint: L('se_stores_hint'),
             defaultStore: L('se_default_store'),
             language: L('se_language'), langMy: L('se_lang_my'), langEn: L('se_lang_en'),

@@ -7,6 +7,8 @@ export interface OrderItem {
   barcode: string | null;
   product_id?: string | null;
   variant_id?: string | null;
+  /** Sold without a catalogue product behind it, on purpose. */
+  off_catalog?: boolean;
   description: string;
   unit_price: number;
   qty: number;
@@ -80,6 +82,8 @@ export async function saveOrder(
       barcode: i.barcode?.trim() || null,
       product_id: i.product_id || null,
       variant_id: i.variant_id || null,
+      // Typed in on purpose, not a product someone forgot to pick.
+      off_catalog: !i.product_id && !!i.off_catalog,
       description: i.description.trim(),
       unit_price: Number(i.unit_price || 0),
       qty: Number(i.qty || 0),

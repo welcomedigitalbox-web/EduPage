@@ -9,7 +9,8 @@ const INPUT =
 export interface SettingsLabels {
   enabled: string; business: string; store: string; storeHint: string; pick: string;
   stores: string; storesHint: string; defaultStore: string;
-  quoteStock: string; language: string; langMy: string; langEn: string; langMixed: string;
+  quoteStock: string; requireCatalog: string; requireCatalogHint: string;
+  language: string; langMy: string; langEn: string; langMixed: string;
   persona: string; handoffMsg: string; handoff: string; minConf: string; maxTurns: string;
   followupHours: string; ghostHours: string; adCurrency: string;
   save: string; saved: string;
@@ -78,6 +79,14 @@ export function SettingsForm({
       <label className="flex items-center justify-between">
         <span className="text-sm">{labels.quoteStock}</span>
         <input type="checkbox" checked={s.quote_stock} onChange={(e) => set('quote_stock', e.target.checked)} />
+      </label>
+
+      <label className="flex items-start justify-between gap-3">
+        <span className="text-sm">{labels.requireCatalog}
+          <span className="block text-xs text-muted">{labels.requireCatalogHint}</span>
+        </span>
+        <input type="checkbox" checked={!!s.require_catalog_item}
+          onChange={(e) => set('require_catalog_item', e.target.checked)} />
       </label>
 
       <Field label={labels.language}>

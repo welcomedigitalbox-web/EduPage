@@ -16,6 +16,8 @@ const BAD = 'border-bad focus:border-bad';
 export interface Line {
   barcode: string; description: string; unit_price: number | ''; qty: number | '';
   product_id?: string | null; variant_id?: string | null;
+  /** Sold without a catalogue product behind it, on purpose. */
+  off_catalog?: boolean;
 }
 
 export interface OrderFormLabels {
@@ -34,6 +36,7 @@ export interface OrderFormLabels {
   paid: string; partial: string; unpaid: string; overpaid: string;
   deliveryMethod: string; deliveryPh: string; orderDate: string; status: string;
   trackingNo: string; trackingPh: string;
+  offCatalog: string; offCatalogHint: string;
   note: string; notePh: string; save: string; saving: string; failed: string;
   errors: Record<string, string>;
   statuses: Record<string, string>;
@@ -338,7 +341,10 @@ export function OrderForm({
                 linked={!!l.product_id}
                 placeholder="Search product"
                 onPick={(c, text) => c
-                  ? setLine(i, { barcode: c.sku, product_id: c.product_id, variant_id: c.variant_id, description: c.label, unit_price: c.price })
+                  ? setLine(i, {
+                      barcode: c.sku, product_id: c.product_id, variant_id: c.variant_id,
+                      description: c.label, unit_price: c.price, off_catalog: false,
+                    })
                   : setLine(i, { barcode: text, product_id: null, variant_id: null })} />
               <input className={INPUT} placeholder={labels.description} value={l.description}
                 onChange={(e) => setLine(i, { description: e.target.value })} />
@@ -348,7 +354,15 @@ export function OrderForm({
               <input className={INPUT} type="number" min={0} step="any" inputMode="decimal"
                 placeholder={labels.qty} value={l.qty}
                 onChange={(e) => setLine(i, { qty: e.target.value === '' ? '' : Number(e.target.value) })} />
-              <div className="flex items-center justify-end px-2 text-sm tabular-nums text-muted">
+              <div className="flex items-center justify-end gap-2 px-2 text-sm tabular-nums text-muted">
+                {!l.product_id && (
+                  <label className="flex items-center gap-1 text-[11px]"
+                    title={labels.offCatalogHint}>
+                    <input type="checkbox" checked={!!l.off_catalog}
+                      onChange={(e) => setLine(i, { off_catalog: e.target.checked })} />
+                    {labels.offCatalog}
+                  </label>
+                )}
                 {fmt(Number(l.unit_price || 0) * Number(l.qty || 0))}
               </div>
               <button className="btn text-xs" aria-label={labels.removeLine}
