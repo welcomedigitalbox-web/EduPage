@@ -261,6 +261,8 @@ const D: Dict = {
   or2_advance: ['စရံ ရရှိငွေ', 'Advance paid'],
   or2_delivery_method: ['ပို့ဆောင်နည်း', 'Delivery method'],
   or2_tracking: ['ပါဆယ်နံပါတ် (waybill)', 'Waybill no.'],
+  or2_card_due: ['ကောက်ရမည့်ငွေ', 'To collect'],
+  or2_print_part: ['တစ်ပိုင်းချင်း ပုံနှိပ်:', 'Print one block:'],
   or2_tracking_ph: ['ဂိတ်က ပေးတဲ့ နံပါတ်', 'Number the courier gave'],
   or2_delivery_ph: ['Royal, Ninja, ကိုယ်တိုင်ပို့…', 'Royal, Ninja, own delivery…'],
   or2_order_date: ['အော်ဒါ ရက်စွဲ', 'Order date'],

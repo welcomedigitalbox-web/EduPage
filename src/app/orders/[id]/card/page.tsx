@@ -5,6 +5,8 @@ import { ctx } from '@/lib/server-ctx';
 import { OrderCardBody, type CardRow } from '@/components/OrderCard';
 import { CopyOrder } from '@/components/CopyOrder';
 import { SaveImage } from '@/components/SaveImage';
+import { CardPartPrint } from '@/components/CardPartPrint';
+import { balanceDue, creditBalance } from '@/lib/order-payment';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,8 +25,12 @@ export default async function CardPage({ params }: { params: Promise<{ id: strin
     .toLocaleDateString(lang === 'en' ? 'en-GB' : 'my-MM-u-nu-latn');
   const shop = order.msgr_shops as { name?: string } | null;
   const channel = (order.msgr_payment_channels as { name?: string } | null)?.name;
-  const advance = Number(order.advance_payment ?? 0);
-  const balance = Number(order.grand_total ?? 0) - advance;
+  // What has actually come in, not what the form once typed: a deposit paid
+  // later, or a refund, both land in the receipts and both change what the
+  // courier has to collect.
+  const received = Number(order.amount_received ?? 0);
+  const due = balanceDue(Number(order.grand_total ?? 0), received);
+  const credit = creditBalance(Number(order.grand_total ?? 0), received);
 
   const sections = [
     {
@@ -53,8 +59,10 @@ export default async function CardPage({ params }: { params: Promise<{ id: strin
               ? `${fmt(order.discount_value)}% · −${fmt(order.discount)}`
               : `−${fmt(order.discount)}`] : null,
         Number(order.delivery_fee) > 0 ? [t('or2_delivery_fee'), fmt(order.delivery_fee)] : null,
-        advance > 0 ? [t('or2_advance'), `${fmt(advance)} MMK`] : null,
-        advance > 0 ? [t('or2_final_payment'), `${fmt(balance)} MMK`] : null,
+        [t('pay_received'), `${fmt(received)} MMK`],
+        credit > 0
+          ? [t('pay_credit'), `${fmt(credit)} MMK`]
+          : [t('or2_card_due'), `${fmt(due)} MMK`],
         [t('or2_delivery_method'), (order.delivery_method as string) ?? '—'],
         [t('or2_tracking'), (order.tracking_no as string) ?? '—'],
       ].filter(Boolean)) as CardRow[],
@@ -94,6 +102,8 @@ export default async function CardPage({ params }: { params: Promise<{ id: strin
         total={`${fmt(order.grand_total)} MMK`}
         sections={sections}
       />
+
+      <CardPartPrint titles={sections.map((s) => s.title)} label={t('or2_print_part')} />
 
       <div className="flex flex-wrap justify-center gap-2 print:hidden">
         <SaveImage targetId="order-card" filename={ref}

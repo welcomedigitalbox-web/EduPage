@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { printRoll } from '@/lib/print-roll';
 
 /** A row is label / value, plus an optional small line under the label — a
  *  barcode, a reference, anything that identifies without shouting. */
@@ -27,7 +28,9 @@ export function OrderCardBody({ ref_, status, date, total, sections }: {
       </div>
 
       {sections.map((sec) => (
-        <div key={sec.title} className="border-b border-slate-100 py-3 last:border-0">
+        <div key={sec.title}
+          data-card-part
+          className="border-b border-slate-100 py-3 last:border-0">
           <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
             {sec.title}
           </div>
