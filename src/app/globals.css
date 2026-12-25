@@ -79,7 +79,9 @@ html[lang="my"] .label { line-height: 1.6; }
 
   body:has(.print-sheet) { width: 74mm; margin: 0; padding: 0; }
   body:has(.print-sheet) * { visibility: hidden; }
-  .print-sheet, .print-sheet * { visibility: visible; }
+  /* `body:has(.print-sheet) *` outranks a bare `.print-sheet *`, so without
+     !important the sheet stays hidden too and the paper comes out blank. */
+  .print-sheet, .print-sheet * { visibility: visible !important; }
 
   .print-sheet {
     position: absolute; inset: 0 auto auto 0;
