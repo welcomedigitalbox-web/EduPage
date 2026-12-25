@@ -56,6 +56,7 @@ export default async function CardPage({ params }: { params: Promise<{ id: strin
         advance > 0 ? [t('or2_advance'), `${fmt(advance)} MMK`] : null,
         advance > 0 ? [t('or2_final_payment'), `${fmt(balance)} MMK`] : null,
         [t('or2_delivery_method'), (order.delivery_method as string) ?? '—'],
+        [t('or2_tracking'), (order.tracking_no as string) ?? '—'],
       ].filter(Boolean)) as CardRow[],
     },
     {

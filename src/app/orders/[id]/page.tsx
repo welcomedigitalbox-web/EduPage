@@ -361,6 +361,7 @@ export default async function OrderPage({
             </>
           )}
           <Row k={t('or2_delivery_method')} v={(order.delivery_method as string) ?? '—'} />
+          <Row k={t('or2_tracking')} v={(order.tracking_no as string) ?? '—'} />
         </div>
 
         {/* 4 — who, when, where from */}

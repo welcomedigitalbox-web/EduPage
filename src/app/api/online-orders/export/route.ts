@@ -39,7 +39,7 @@ export async function GET(req: NextRequest) {
     'customer_name', 'phone', 'city_typed', 'address_typed',
     'region_en', 'region_mm', 'city_clean', 'township_clean', 'address_matched',
     'shop', 'sales_person', 'order_channel', 'sale_type', 'payment_method', 'payment_channel', 'payment_ref',
-    'delivery_method', 'items', 'subtotal', 'discount', 'delivery_fee',
+    'delivery_method', 'tracking_no', 'items', 'subtotal', 'discount', 'delivery_fee',
     'grand_total', 'advance_paid', 'amount_received', 'balance_due', 'payment_state', 'discount_type', 'discount_value',
     'source', 'ad_id',
   ];
@@ -68,6 +68,7 @@ export async function GET(req: NextRequest) {
       (o.msgr_payment_channels as { name?: string } | null)?.name ?? '',
       o.payment_ref ?? '',
       o.delivery_method ?? '',
+      o.tracking_no ?? '',
       (o.msgr_order_items as unknown[] | null)?.length ?? 0,
       o.subtotal, o.discount, o.delivery_fee, o.grand_total,
       advance, Number(o.amount_received ?? 0),
