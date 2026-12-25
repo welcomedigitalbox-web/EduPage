@@ -16,7 +16,7 @@ export function OrderCardBody({ ref_, status, date, total, sections }: {
   ref_: string; status: string; date: string; total: string; sections: CardSection[];
 }) {
   return (
-    <div id="order-card" className="rounded-2xl bg-white p-5 text-[13px] text-slate-900 shadow-xl">
+    <div id="order-card" className="print-sheet rounded-2xl bg-white p-5 text-[13px] text-slate-900 shadow-xl">
       <div className="flex items-baseline justify-between gap-3 border-b border-slate-200 pb-3">
         <div>
           <div className="text-lg font-bold tracking-tight">{ref_}</div>
@@ -105,7 +105,7 @@ export function OrderCard({
           onClick={() => setOpen(false)}>
           <div className="my-4 w-full max-w-[380px]" onClick={(e) => e.stopPropagation()}>
             {/* the screenshot target */}
-            <div id="order-card" className="rounded-2xl bg-white p-5 text-[13px] text-slate-900 shadow-xl">
+            <div id="order-card" className="print-sheet rounded-2xl bg-white p-5 text-[13px] text-slate-900 shadow-xl">
               <div className="flex items-baseline justify-between border-b border-slate-200 pb-3">
                 <div>
                   <div className="text-lg font-bold tracking-tight">{ref_}</div>

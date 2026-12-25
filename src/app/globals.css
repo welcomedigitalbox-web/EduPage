@@ -61,37 +61,39 @@ html[lang="my"] .label { line-height: 1.6; }
   .text-muted { color: #555 !important; }
 }
 
-/* ---------- The receipt on a till roll ----------
-   A receipt printed on A4 came out as a thumbnail in the top corner of a
-   mostly blank page: the browser was laying out a 58rem sheet. The page is
-   sized to the roll instead, and the height is `auto` so the printer cuts
-   where the receipt ends instead of feeding a whole page.
+/* ---------- A sheet printed on its own ----------
+   The receipt and the internal card are each the only thing on the paper:
+   everything around them is screen furniture. The rules below apply only on
+   a page that actually holds one (`:has`), because an earlier version hid
+   `body *` everywhere and printed the card page as two blank sheets.
+
+   `size: 80mm auto` is not valid CSS — Chrome drops the declaration and falls
+   back to Letter, which is how a receipt ended up shrunk into the corner of a
+   big sheet. The Print button measures the sheet and writes an exact height
+   instead; this fixed size is only the fallback for Ctrl+P.
 
    The grey the screen uses for secondary text prints as a smudge on thermal
-   paper, so everything on the receipt goes to black and the smallest sizes
-   come up — a receipt is read once, in a hurry, often by someone older. */
+   paper, so everything goes to black and the smallest sizes come up. */
 @media print {
-  /* `80mm auto` is not valid CSS: Chrome drops the whole declaration and
-     falls back to Letter, which is how a receipt ended up shrunk into the
-     corner of a big sheet. Both lengths must be given. */
   @page { size: 80mm 297mm; margin: 4mm 3mm; }
 
-  html, body { width: 74mm; margin: 0; padding: 0; }
-  body * { visibility: hidden; }
-  #receipt, #receipt * { visibility: visible; }
+  body:has(.print-sheet) { width: 74mm; margin: 0; padding: 0; }
+  body:has(.print-sheet) * { visibility: hidden; }
+  .print-sheet, .print-sheet * { visibility: visible; }
 
-  #receipt {
+  .print-sheet {
     position: absolute; inset: 0 auto auto 0;
     width: 74mm; margin: 0; padding: 0;
     box-shadow: none !important; border-radius: 0 !important;
     font-size: 12px !important; line-height: 1.6;
     color: #000 !important;
   }
-  #receipt * { color: #000 !important; }
-  #receipt .text-\[10px\], #receipt .text-\[11px\] { font-size: 11.5px !important; }
-  #receipt .text-\[12px\], #receipt .text-\[13px\] { font-size: 12px !important; }
-  #receipt .text-base { font-size: 15px !important; }
+  .print-sheet * { color: #000 !important; }
+  .print-sheet .text-\[10px\], .print-sheet .text-\[11px\] { font-size: 11.5px !important; }
+  .print-sheet .text-\[12px\], .print-sheet .text-\[13px\] { font-size: 12px !important; }
+  .print-sheet .text-base, .print-sheet .text-lg { font-size: 15px !important; }
   /* Hairlines disappear on a thermal head; these are the only rules a
      receipt needs, so make them land. */
-  #receipt .border-y, #receipt .border-t, #receipt table { border-color: #000 !important; }
+  .print-sheet .border-y, .print-sheet .border-t, .print-sheet .border-b,
+  .print-sheet table { border-color: #000 !important; }
 }

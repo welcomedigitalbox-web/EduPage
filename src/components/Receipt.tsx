@@ -36,7 +36,7 @@ export function ReceiptBody({ data, labels }: {
   data: ReceiptData; labels: ReceiptBodyLabels;
 }) {
   return (
-    <div id="receipt" className="rounded-2xl bg-white p-5 text-[13px] text-slate-900 shadow-xl">
+    <div id="receipt" className="print-sheet rounded-2xl bg-white p-5 text-[13px] text-slate-900 shadow-xl">
       <div className="text-center">
         <div className="text-base font-bold">{data.shopName}</div>
         {data.branch ? (
