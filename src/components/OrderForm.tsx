@@ -33,6 +33,7 @@ export interface OrderFormLabels {
   saleType: string; retail: string; wholesale: string;
   paid: string; partial: string; unpaid: string; overpaid: string;
   deliveryMethod: string; deliveryPh: string; orderDate: string; status: string;
+  trackingNo: string; trackingPh: string;
   note: string; notePh: string; save: string; saving: string; failed: string;
   errors: Record<string, string>;
   statuses: Record<string, string>;
@@ -48,6 +49,7 @@ export function OrderForm({
   initial: Partial<{
     customer_name: string; phone: string; city: string; delivery_address: string;
     shop_id: string; order_date: string; delivery_method: string; payment_method: string;
+    tracking_no: string;
     payment_channel_id: string; payment_ref: string; payment_slip_url: string;
     payment_slips: string[];
     sales_person_id: string; order_channel_id: string; sale_type: string;
@@ -87,6 +89,7 @@ export function OrderForm({
     shop_id: initial.shop_id ?? '',
     order_date: initial.order_date ?? '',
     delivery_method: initial.delivery_method ?? '',
+    tracking_no: initial.tracking_no ?? '',
     payment_method: initial.payment_method ?? 'cod',
     payment_channel_id: initial.payment_channel_id ?? '',
     payment_ref: initial.payment_ref ?? '',
@@ -448,6 +451,11 @@ export function OrderForm({
                 <option value="">-</option>
                 {couriers.map((c) => (<option key={c.id} value={c.name}>{c.name}</option>))}
               </select>
+            </Field>
+            <Field label={labels.trackingNo}>
+              <input className={INPUT} placeholder={labels.trackingPh}
+                value={f.tracking_no}
+                onChange={(e) => set('tracking_no', e.target.value)} />
             </Field>
             <Field label={labels.orderDate} err={show('order_date')}>
               <input className={`${INPUT} ${show('order_date') ? BAD : ''}`} type="date"
