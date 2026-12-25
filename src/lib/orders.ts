@@ -334,8 +334,7 @@ function list(v: string | undefined): string[] {
  *  show them. */
 const LIST_COLUMNS =
   'id,order_no,order_date,status,payment_status,delivery_status,customer_name,phone,' +
-  'payment_method,advance_payment,amount_received,grand_total,sale_type,' +
-  'tracking_no,delivery_method,' +
+  'payment_method,advance_payment,amount_received,grand_total,sale_type,tracking_no,' +
   'sales_person_name,order_channel_name,source_type,source_ad_id,shop_id,' +
   'msgr_shops(name),msgr_payment_channels(name),msgr_order_items(id)';
 

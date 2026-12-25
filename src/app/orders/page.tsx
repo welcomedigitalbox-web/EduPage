@@ -175,8 +175,7 @@ export default async function Orders({
                 </div>
                 <div className="text-[11px] text-muted">
                   {[(o.sales_person_name as string), (o.order_channel_name as string),
-                    o.sale_type === 'wholesale' ? t('or2_wholesale') : null,
-                    (o.delivery_method as string), (o.tracking_no as string)]
+                    o.sale_type === 'wholesale' ? t('or2_wholesale') : null]
                     .filter(Boolean).join(' · ') || '—'}
                 </div>
               </Link>
@@ -200,7 +199,6 @@ export default async function Orders({
               <th className="p-3 text-left font-normal">{t('or2_seller')}</th>
               <th className="p-3 text-left font-normal">{t('or2_src_channel')}</th>
               <th className="p-3 text-left font-normal">{t('or2_source')}</th>
-              <th className="p-3 text-left font-normal">{t('or2_card_delivery')}</th>
               <th className="p-3 text-left font-normal">{t('or2_status')}</th>
               <th className="p-3 text-left font-normal">{t('or2_date')}</th>
               <th className="p-3 text-right font-normal">{t('or2_total')}</th>
@@ -270,12 +268,6 @@ export default async function Orders({
                   <td className="p-3 text-xs text-muted">
                     {o.source_ad_id ? `ad · ${String(o.source_ad_id).slice(-6)}` : (o.source_type as string) ?? 'organic'}
                   </td>
-                  <td className="p-3 text-xs">
-                    <div className="text-muted">{(o.delivery_method as string) || '—'}</div>
-                    {o.tracking_no ? (
-                      <div className="text-[11px] tabular-nums">{o.tracking_no as string}</div>
-                    ) : null}
-                  </td>
                   <td className="p-3">
                     <span className={`rounded border px-1.5 py-0.5 text-[11px] ${STATUS_TONE[o.status as string] ?? 'border-edge text-muted'}`}>
                       {t(`os_${o.status}`)}
@@ -289,7 +281,7 @@ export default async function Orders({
               );
             })}
             {!rows.length && (
-              <tr><td colSpan={12} className="p-8 text-center text-muted">{t('or2_none')}</td></tr>
+              <tr><td colSpan={11} className="p-8 text-center text-muted">{t('or2_none')}</td></tr>
             )}
           </tbody>
         </table>
