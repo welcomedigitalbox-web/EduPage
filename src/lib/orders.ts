@@ -25,6 +25,8 @@ export interface OrderInput {
   source_store_id?: string | null;
   order_date?: string;
   delivery_method?: string | null;
+  /** The courier's waybill number. */
+  tracking_no?: string | null;
   payment_method?: string;
   payment_channel_id?: string | null;
   payment_ref?: string | null;
@@ -122,6 +124,7 @@ export async function saveOrder(
     source_store_id: input.source_store_id || null,
     order_date: input.order_date || undefined,
     delivery_method: input.delivery_method?.trim() || null,
+    tracking_no: input.tracking_no?.trim() || null,
     payment_method: input.payment_method || 'cod',
     payment_channel_id: input.payment_channel_id || null,
     payment_ref: input.payment_ref?.trim() || null,
@@ -327,7 +330,7 @@ function list(v: string | undefined): string[] {
  *  show them. */
 const LIST_COLUMNS =
   'id,order_no,order_date,status,payment_status,delivery_status,customer_name,phone,' +
-  'payment_method,advance_payment,amount_received,grand_total,sale_type,' +
+  'payment_method,advance_payment,amount_received,grand_total,sale_type,tracking_no,' +
   'sales_person_name,order_channel_name,source_type,source_ad_id,shop_id,' +
   'msgr_shops(name),msgr_payment_channels(name),msgr_order_items(id)';
 
@@ -386,7 +389,11 @@ export async function orderList(opts: {
   if (opts.until) q = q.lte('order_date', opts.until);
   if (opts.q?.trim()) {
     const term = opts.q.replace(/[%,]/g, ' ').trim();
-    q = q.or(`customer_name.ilike.%${term}%,phone.ilike.%${term}%`);
+    // A courier calls with a waybill number and nothing else, so that finds
+    // the order too.
+    q = q.or(
+      `customer_name.ilike.%${term}%,phone.ilike.%${term}%,tracking_no.ilike.%${term}%`,
+    );
   }
   const { data, count } = await q;
   // The select string is chosen at runtime, so PostgREST cannot infer the row
