@@ -112,7 +112,15 @@ export function validateOrder(input: RuleInput): Partial<Record<FieldKey, string
   // The catalogue comes from the warehouse, so a line with no product behind
   // it moves no stock. That is allowed, but only as a decision somebody made:
   // otherwise it is a product nobody remembered to pick.
-  else if (lines.some((l) => !l.product_id && (input.require_catalog_item || !l.off_catalog))) {
+  // Only a NEW order has to name its products. Orders taken before the
+  // catalogue existed carry no product on any line, and blocking those made
+  // every old order impossible to edit — a courier's waybill could not be
+  // added to the very orders that needed one. Once stock is trusted and the
+  // setting is on, the rule applies to edits too.
+  else if (
+    (!input.id || input.require_catalog_item)
+    && lines.some((l) => !l.product_id && (input.require_catalog_item || !l.off_catalog))
+  ) {
     e.items = 'pick_product';
   }
 
