@@ -451,6 +451,6 @@ export async function orderDetail(id: string) {
 export async function warehouses() {
   const { data } = await admin()
     .from('stores').select('id,name')
-    .eq('is_active', true).eq('is_warehouse', true).order('name');
+    .eq('is_active', true).eq('is_warehouse', true).neq('id', 'TRANSIT_WH').order('name');
   return data ?? [];
 }
