@@ -23,10 +23,16 @@ export async function GET(req: NextRequest) {
     : (await warehouses()).map((w) => w.id as string);
   if (!storeIds.length) return NextResponse.json({ items: [] });
 
-  const [items, { data: codes }] = await Promise.all([
+  const [items, { data: codes }, { data: ws }] = await Promise.all([
     fetchSellablePooled(storeIds, 2000),
     admin().from('product_barcodes').select('product_id,variant_id,code'),
+    // Only products that carry a wholesale price: a short list.
+    admin().from('products').select('id,wholesale_price').gt('wholesale_price', 0),
   ]);
+  // Same rule as the POS wholesale till: per product, never for variants.
+  const wholesale = new Map<string, number>(
+    (ws ?? []).map((r) => [r.id as string, Number(r.wholesale_price)])
+  );
 
   const key = (p: string, v: string | null) => `${p}:${v ?? 'base'}`;
   const byItem = new Map<string, string[]>();
@@ -47,6 +53,7 @@ export async function GET(req: NextRequest) {
         label: p.display_name,
         sku: p.sku as string,
         price: p.price,
+        wholesale_price: p.variant_id ? null : wholesale.get(p.product_id) ?? null,
         stock: p.stock_qty,
         codes: [
           ...(byItem.get(key(p.product_id, p.variant_id)) ?? []),

@@ -118,7 +118,7 @@ export function OrderForm({
   );
   type Cat = {
     product_id: string; variant_id: string | null;
-    label: string; sku: string; price: number; codes?: string[];
+    label: string; sku: string; price: number; wholesale_price?: number | null; codes?: string[];
   };
   const [catalog, setCatalog] = useState<Cat[]>([]);
 
@@ -152,6 +152,25 @@ export function OrderForm({
 
   const setLine = (i: number, patch: Partial<Line>) =>
     setLines((p) => p.map((l, idx) => (idx === i ? { ...l, ...patch } : l)));
+
+  /** Wholesale price where the product has one, otherwise the retail price. */
+  const priceFor = (c: Cat, type: string) =>
+    type === 'wholesale' && Number(c.wholesale_price) > 0 ? Number(c.wholesale_price) : c.price;
+
+  /** Switching retail/wholesale on a NEW order re-prices the catalogue lines
+   *  that still carry the old catalogue price. A price someone typed by hand
+   *  is left alone, and an order being edited is never re-priced. */
+  function changeSaleType(next: string) {
+    const prev = f.sale_type;
+    set('sale_type', next);
+    if (orderId || prev === next) return;
+    setLines((rows) => rows.map((l) => {
+      if (!l.product_id) return l;
+      const c = catalog.find((x) => x.product_id === l.product_id && x.variant_id === l.variant_id);
+      if (!c || Number(l.unit_price) !== priceFor(c, prev)) return l;
+      return { ...l, unit_price: priceFor(c, next) };
+    }));
+  }
 
   const money = useMemo(
     () => orderMoney({
@@ -317,7 +336,7 @@ export function OrderForm({
         </div>
         <Field label={labels.saleType}>
           <select className={INPUT} value={f.sale_type}
-            onChange={(e) => set('sale_type', e.target.value)}>
+            onChange={(e) => changeSaleType(e.target.value)}>
             <option value="retail">{labels.retail}</option>
             <option value="wholesale">{labels.wholesale}</option>
           </select>
@@ -343,7 +362,7 @@ export function OrderForm({
                 onPick={(c, text) => c
                   ? setLine(i, {
                       barcode: c.sku, product_id: c.product_id, variant_id: c.variant_id,
-                      description: c.label, unit_price: c.price, off_catalog: false,
+                      description: c.label, unit_price: priceFor(c, f.sale_type), off_catalog: false,
                     })
                   : setLine(i, { barcode: text, product_id: null, variant_id: null })} />
               <input className={INPUT} placeholder={labels.description} value={l.description}
