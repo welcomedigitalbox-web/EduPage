@@ -20,8 +20,14 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
 
   const ref = `EBH-${String(order.order_no).padStart(5, '0')}`;
   const fmt = (n: unknown) => Number(n ?? 0).toLocaleString();
-  const dateStr = new Date(`${order.order_date}T00:00:00`)
-    .toLocaleDateString(lang === 'en' ? 'en-GB' : 'my-MM-u-nu-latn');
+  // Same as the till slip: Yangon date and time whatever the server's zone is.
+  const dp = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Yangon', day: 'numeric', month: 'numeric', year: 'numeric',
+    hour: '2-digit', minute: '2-digit', hour12: false,
+  }).formatToParts(new Date(order.created_at as string));
+  const pick = (k: string) => dp.find((x) => x.type === k)?.value ?? '';
+  const dateStr = `${pick('day')}/${pick('month')}/${pick('year')} ${pick('hour')}:${pick('minute')}`;
+  const salesRep = (order.sales_person_name as string) || null;
   const advance = Number(order.advance_payment ?? 0);
   const balance = Number(order.grand_total ?? 0) - advance;
 
@@ -68,6 +74,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
     settings.receipt_note || null, '',
     `${ref} · ${dateStr}`,
     `${t('rc_to')}: ${order.customer_name as string}`,
+    salesRep ? `Sales rep: ${salesRep}` : null,
     order.phone ? (order.phone as string) : null,
     order.city ? (order.city as string) : null,
     '',
@@ -91,7 +98,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
           address_line: branchAddress,
           phone: branchPhone,
           footer,
-          ref, date: dateStr,
+          ref, date: dateStr, salesRep,
           customer: order.customer_name as string,
           customerPhone: (order.phone as string) ?? null,
           city: (order.city as string) ?? null,

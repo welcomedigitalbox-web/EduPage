@@ -14,6 +14,7 @@ export interface ReceiptData {
   ref: string;
   date: string;
   customer: string;
+  salesRep?: string | null;
   customerPhone?: string | null;
   /** The town only. A courier reads the full address off the parcel label;
    *  on the customer's own copy it is noise, and it is where a pasted
@@ -73,6 +74,7 @@ export function ReceiptBody({ data }: {
       <div style={{ fontWeight: 600 }}>{data.customer}</div>
       {data.customerPhone ? <div style={{ fontSize: 12 }}>{data.customerPhone}</div> : null}
       {data.city ? <div style={{ fontSize: 12 }}>{data.city}</div> : null}
+      {data.salesRep ? <div style={{ fontSize: 12, marginTop: 2 }}>Sales rep: {data.salesRep}</div> : null}
 
       <div style={RULE} />
 
