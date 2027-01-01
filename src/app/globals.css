@@ -15,7 +15,7 @@
 html, body {
   background: #f8fafc;
   color: #0f172a;
-  font-family: ui-sans-serif, system-ui, "Segoe UI", "Padauk", "Myanmar Text", sans-serif;
+  font-family: var(--font-mm), ui-sans-serif, system-ui, "Segoe UI", "Padauk", "Myanmar Text", sans-serif;
 }
 
 /* ---------- Burmese ----------
@@ -25,7 +25,7 @@ html, body {
    above and below the line. Both are fine for Latin small-caps labels, which
    is why they went unnoticed. Burmese text gets neither. */
 html[lang="my"] {
-  font-family: "Myanmar Text", "Padauk", "Noto Sans Myanmar", "Pyidaungsu",
+  font-family: var(--font-mm), "Myanmar Text", "Padauk", "Noto Sans Myanmar", "Pyidaungsu",
                ui-sans-serif, system-ui, sans-serif;
 }
 html[lang="my"] * {
