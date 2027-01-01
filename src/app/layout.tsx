@@ -3,6 +3,16 @@ import type { Metadata } from 'next';
 import { ctx } from '@/lib/server-ctx';
 import { LangToggle, SignOut } from '@/components/TopBar';
 import { Shell } from '@/components/Shell';
+import { Noto_Sans_Myanmar } from 'next/font/google';
+
+// The slips print Burmese in this font, as the till slip does, so they no
+// longer depend on what the computer has installed.
+const myanmar = Noto_Sans_Myanmar({
+  weight: ['400', '600', '700'],
+  subsets: ['myanmar'],
+  variable: '--font-mm',
+  display: 'swap',
+});
 
 export const viewport = {
   width: 'device-width',
@@ -42,7 +52,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     }));
 
   return (
-    <html lang={lang === 'en' ? 'en' : 'my'}>
+    <html lang={lang === 'en' ? 'en' : 'my'} className={myanmar.variable}>
       <body>
         {session ? (
           <Shell

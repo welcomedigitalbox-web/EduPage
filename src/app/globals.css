@@ -43,6 +43,10 @@ html[lang="my"] .label { line-height: 1.6; }
   line-height: 1.5;
 }
 
+.print-sheet {
+  font-family: var(--font-mm), "Pyidaungsu", "Myanmar Text", "Noto Sans Myanmar", Arial, sans-serif;
+}
+
 .card { @apply rounded-xl border border-edge bg-panel; }
 .label { @apply text-xs uppercase tracking-wide text-muted; }
 .btn { @apply rounded-lg px-3 py-1.5 text-sm border border-edge bg-panel hover:border-brand transition; }
