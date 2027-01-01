@@ -2,7 +2,7 @@
 import { useMemo, useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import {
-  validateOrder, orderMoney, requiredAdvance, normalizePhone,
+  validateOrder, orderMoney, requiredAdvance, normalizePhone, lineDiscount,
   type FieldKey,
 } from '@/lib/order-rules';
 import { paymentState } from '@/lib/order-payment';
@@ -18,6 +18,8 @@ export interface Line {
   product_id?: string | null; variant_id?: string | null;
   /** Sold without a catalogue product behind it, on purpose. */
   off_catalog?: boolean;
+  /** 'none' | 'amount' | 'percent' | 'foc' */
+  disc_type?: string; disc_value?: number | '';
 }
 
 export interface OrderFormLabels {
@@ -386,6 +388,27 @@ export function OrderForm({
               </div>
               <button className="btn text-xs" aria-label={labels.removeLine}
                 onClick={() => setLines((p) => p.filter((_, idx) => idx !== i))}>✕</button>
+              {/* Discount on this line only: flat MMK, percent, or free of charge. */}
+              <div className="flex items-center gap-2 text-xs text-muted sm:col-span-6">
+                <span>Line discount</span>
+                <select className={`w-28 shrink-0 ${FIELD}`} value={l.disc_type ?? 'none'}
+                  onChange={(e) => setLine(i, { disc_type: e.target.value, disc_value: 0 })}>
+                  <option value="none">None</option>
+                  <option value="amount">MMK off</option>
+                  <option value="percent">% off</option>
+                  <option value="foc">FOC (free)</option>
+                </select>
+                {(l.disc_type === 'amount' || l.disc_type === 'percent') && (
+                  <input className={`w-28 ${FIELD}`} type="number" min={0} step="any" inputMode="decimal"
+                    value={l.disc_value ?? 0}
+                    onChange={(e) => setLine(i, { disc_value: e.target.value === '' ? '' : Number(e.target.value) })} />
+                )}
+                {lineDiscount(l) > 0 && (
+                  <span className="tabular-nums">
+                    −{fmt(lineDiscount(l))} → {fmt(Number(l.unit_price || 0) * Number(l.qty || 0) - lineDiscount(l))} MMK
+                  </span>
+                )}
+              </div>
             </div>
           ))}
         </div>
@@ -403,6 +426,7 @@ export function OrderForm({
         <section className="card space-y-3 p-4">
           <div className="label">{labels.money}</div>
           <Row k={labels.subtotal} v={fmt(money.subtotal)} />
+          {money.line_discount > 0 && <Row k="Line discounts" v={`−${fmt(money.line_discount)}`} />}
           <div className="grid grid-cols-2 gap-3">
             <Field label={labels.discount} err={show('discount_value')}>
               {/* w-full on both halves made them fight for the row; the number

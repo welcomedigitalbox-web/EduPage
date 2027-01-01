@@ -54,15 +54,36 @@ export function pickStore(
 /** Flattens products + variants + stock across several stores into one
  *  sellable list, mirroring `fetchSellableItems` in the POS app.
  *  A product hidden in one shop is still sellable if another shop offers it. */
+/** Supabase returns at most 1,000 rows per request, so anything that can pass
+ *  that is read in pages. Without this the catalogue silently stopped at the
+ *  first 1,000 products and the rest could not be found by SKU or name. */
+export async function fetchAll<T>(
+  build: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>
+): Promise<T[]> {
+  const out: T[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data } = await build(from, from + 999);
+    const rows = data ?? [];
+    out.push(...rows);
+    if (rows.length < 1000) break;
+  }
+  return out;
+}
+
 export async function fetchSellablePooled(storeIds: string[], limit = 120): Promise<PosProduct[]> {
   const db = admin();
   if (!storeIds.length) return [];
 
-  const [{ data: products }, { data: variants }, { data: inv }, { data: cats }, { data: off }] =
+  const [products, variants, inv, { data: cats }, { data: off }] =
     await Promise.all([
-      db.from('products').select('id,name,sku,price,category_id,is_active').eq('is_active', true).order('name'),
-      db.from('product_variants').select('id,product_id,variant_name,sku,price_override,is_active').eq('is_active', true),
-      db.from('store_inventory').select('store_id,product_id,variant_id,stock_qty').in('store_id', storeIds),
+      fetchAll((a, b) => db.from('products').select('id,name,sku,price,category_id,is_active')
+        .eq('is_active', true).order('name').order('id').range(a, b)),
+      fetchAll((a, b) => db.from('product_variants')
+        .select('id,product_id,variant_name,sku,price_override,is_active')
+        .eq('is_active', true).order('id').range(a, b)),
+      fetchAll((a, b) => db.from('store_inventory')
+        .select('store_id,product_id,variant_id,stock_qty').in('store_id', storeIds)
+        .order('store_id').order('product_id').range(a, b)),
       db.from('product_categories').select('id,name'),
       db.from('store_product_settings').select('store_id,product_id')
         .in('store_id', storeIds).eq('is_available', false),

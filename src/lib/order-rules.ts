@@ -11,6 +11,9 @@ export interface RuleLine {
   description: string; unit_price: number | ''; qty: number | '';
   product_id?: string | null;
   off_catalog?: boolean;
+  /** 'none' | 'amount' (MMK off the line) | 'percent' | 'foc' (free of charge). */
+  disc_type?: string;
+  disc_value?: number | '';
 }
 
 export interface RuleInput {
@@ -68,17 +71,45 @@ export function discountAmount(
   return v || Number(fallback ?? 0);
 }
 
-export function orderMoney(input: RuleInput) {
-  const subtotal = (input.items ?? []).reduce(
+/** Money taken off one line. FOC is the whole line; a flat amount can never
+ *  exceed the line; a percentage is of the line's own gross. */
+export function lineDiscount(l: {
+  unit_price?: number | ''; qty?: number | ''; disc_type?: string; disc_value?: number | '';
+}): number {
+  const gross = Number(l.unit_price || 0) * Number(l.qty || 0);
+  const v = Number(l.disc_value || 0);
+  if (l.disc_type === 'foc') return gross;
+  if (l.disc_type === 'percent') return Math.round((gross * Math.min(Math.max(v, 0), 100)) / 100);
+  if (l.disc_type === 'amount') return Math.min(Math.max(v, 0), gross);
+  return 0;
+}
+
+/** Subtotal is the gross of all lines. `discount` is everything taken off:
+ *  line discounts first, then the bill discount on what is left. */
+export function discountBreakdown(
+  items: RuleLine[], type: string | undefined, value: number | undefined
+) {
+  const subtotal = (items ?? []).reduce(
     (a, l) => a + Number(l.unit_price || 0) * Number(l.qty || 0), 0
   );
-  const discount = discountAmount(
-    subtotal, input.discount_type, input.discount_value, input.discount
+  const line_discount = (items ?? []).reduce((a, l) => a + lineDiscount(l), 0);
+  const bill_discount = Math.min(
+    discountAmount(subtotal - line_discount, type, value), subtotal - line_discount
+  );
+  return { subtotal, line_discount, bill_discount, discount: line_discount + bill_discount };
+}
+
+export function orderMoney(input: RuleInput) {
+  const { subtotal, line_discount, bill_discount, discount } = discountBreakdown(
+    input.items, input.discount_type, input.discount_value
   );
   const delivery = Number(input.delivery_fee || 0);
   const grand_total = Math.max(0, subtotal - discount + delivery);
   const advance = Number(input.advance_payment || 0);
-  return { subtotal, discount, delivery, grand_total, advance, cod_due: Math.max(0, grand_total - advance) };
+  return {
+    subtotal, discount, line_discount, bill_discount, delivery, grand_total, advance,
+    cod_due: Math.max(0, grand_total - advance),
+  };
 }
 
 /** What the advance *must* be for a given payment method, or null when the

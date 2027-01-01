@@ -1,5 +1,5 @@
 import { admin } from './supabase';
-import { discountAmount } from './order-rules';
+import { discountBreakdown } from './order-rules';
 import { paymentState } from './order-payment';
 
 export interface OrderItem {
@@ -13,6 +13,8 @@ export interface OrderItem {
   unit_price: number;
   qty: number;
   line_total: number;
+  disc_type?: string;
+  disc_value?: number;
 }
 
 export interface OrderInput {
@@ -57,11 +59,10 @@ export function totals(input: {
   items: OrderItem[]; discount?: number; delivery_fee?: number;
   discount_type?: string; discount_value?: number;
 }) {
-  const subtotal = input.items.reduce(
-    (a, i) => a + Number(i.unit_price || 0) * Number(i.qty || 0), 0
-  );
-  const discount = discountAmount(
-    subtotal, input.discount_type, input.discount_value, input.discount
+  // `discount` (the old plain amount) is no longer a fallback: it now holds
+  // line + bill discounts, so reading it back would count them twice.
+  const { subtotal, discount } = discountBreakdown(
+    input.items, input.discount_type, input.discount_value
   );
   const delivery = Number(input.delivery_fee || 0);
   return {
@@ -88,6 +89,8 @@ export async function saveOrder(
       unit_price: Number(i.unit_price || 0),
       qty: Number(i.qty || 0),
       line_total: Number(i.unit_price || 0) * Number(i.qty || 0),
+      disc_type: ['amount', 'percent', 'foc'].includes(String(i.disc_type)) ? String(i.disc_type) : 'none',
+      disc_value: i.disc_type === 'foc' ? 0 : Number(i.disc_value || 0),
       sort_order: idx,
     }));
   if (!items.length) throw new Error('an order needs at least one line');
@@ -145,7 +148,7 @@ export async function saveOrder(
     delivery_fee: Number(input.delivery_fee || 0),
     discount,
     discount_type: input.discount_type === 'percent' ? 'percent' : 'amount',
-    discount_value: Number(input.discount_value ?? input.discount ?? 0),
+    discount_value: Number(input.discount_value ?? 0),
     order_channel_id: input.order_channel_id || null,
     sale_type: input.sale_type === 'wholesale' ? 'wholesale' : 'retail',
     order_channel_name: channelName,

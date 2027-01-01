@@ -28,6 +28,12 @@ export default async function OrderPage({
   const data = await orderDetail(id);
   if (!data) notFound();
   const { order, items } = data;
+  const fmtN = (n: unknown) => Number(n ?? 0).toLocaleString();
+  const discNote = (i: Record<string, unknown>) =>
+    i.disc_type === 'foc' ? 'FOC'
+    : i.disc_type === 'percent' ? `−${Number(i.disc_value)}% line discount`
+    : i.disc_type === 'amount' ? `−${fmtN(i.disc_value)} MMK line discount` : '';
+  const hasLineDisc = items.some((i) => i.disc_type && i.disc_type !== 'none');
   const [list, channels, sellers, srcChannels] = await Promise.all([
     shops(), paymentChannels(), salesPeople(), orderChannels(),
   ]);
@@ -96,6 +102,8 @@ export default async function OrderPage({
               product_id: (i.product_id as string) ?? null,
               variant_id: (i.variant_id as string) ?? null,
               off_catalog: !!i.off_catalog,
+              disc_type: (i.disc_type as string) ?? 'none',
+              disc_value: Number(i.disc_value ?? 0),
             })),
           }}
           labels={orderFormLabels(t)}
@@ -251,6 +259,7 @@ export default async function OrderPage({
             {items.map((i) => (
               <li key={i.id as string} className="space-y-1 p-3 text-sm">
                 <div className="font-medium">{i.description as string}</div>
+                {discNote(i) && <div className="text-[11px] text-ok">{discNote(i)}</div>}
                 {i.barcode ? (
                   <div className="text-[11px] text-muted">{i.barcode as string}</div>
                 ) : null}
@@ -283,7 +292,10 @@ export default async function OrderPage({
               {items.map((i) => (
                 <tr key={i.id as string} className="border-b border-edge/50 last:border-0">
                   <td className="p-3 text-xs text-muted">{(i.barcode as string) ?? '—'}</td>
-                  <td className="p-3">{i.description as string}</td>
+                  <td className="p-3">
+                    {i.description as string}
+                    {discNote(i) && <div className="text-[11px] text-ok">{discNote(i)}</div>}
+                  </td>
                   <td className="p-3 text-right">{fmt(i.unit_price)}</td>
                   <td className="p-3 text-right">{fmt(i.qty)}</td>
                   <td className="p-3 text-right">{fmt(i.line_total)}</td>
@@ -341,7 +353,7 @@ export default async function OrderPage({
           <Row k={t('or2_subtotal')} v={`${fmt(order.subtotal)} MMK`} />
           {Number(order.discount) > 0 && (
             <Row k={t('or2_discount')}
-              v={order.discount_type === 'percent'
+              v={order.discount_type === 'percent' && !hasLineDisc
                 ? `${fmt(order.discount_value)}% · −${fmt(order.discount)} MMK`
                 : `−${fmt(order.discount)} MMK`} />
           )}

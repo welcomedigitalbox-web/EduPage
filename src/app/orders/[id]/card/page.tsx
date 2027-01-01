@@ -36,7 +36,10 @@ export default async function CardPage({ params }: { params: Promise<{ id: strin
     {
       title: t('or2_card_items'),
       rows: items.map((i) => [
-        `${fmt(i.qty)} × ${i.description as string}`,
+        `${fmt(i.qty)} × ${i.description as string}${
+          i.disc_type === 'foc' ? ' (FOC)'
+          : i.disc_type === 'percent' ? ` (−${Number(i.disc_value)}%)`
+          : i.disc_type === 'amount' ? ` (−${fmt(i.disc_value)})` : ''}`,
         `${fmt(i.line_total)}`,
         (i.barcode as string) || undefined,
       ] as CardRow),
@@ -55,7 +58,7 @@ export default async function CardPage({ params }: { params: Promise<{ id: strin
       rows: ([
         [t('or2_payment'), `${t(`or2_${order.payment_method}`)}${channel ? ` · ${channel}` : ''}`],
         Number(order.discount) > 0
-          ? [t('or2_discount'), order.discount_type === 'percent'
+          ? [t('or2_discount'), order.discount_type === 'percent' && !items.some((i) => i.disc_type && i.disc_type !== 'none')
               ? `${fmt(order.discount_value)}% · −${fmt(order.discount)}`
               : `−${fmt(order.discount)}`] : null,
         Number(order.delivery_fee) > 0 ? [t('or2_delivery_fee'), fmt(order.delivery_fee)] : null,

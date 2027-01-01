@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { fetchSellablePooled } from '@/lib/pos';
+import { fetchSellablePooled, fetchAll } from '@/lib/pos';
 import { warehouses } from '@/lib/orders';
 import { admin } from '@/lib/supabase';
 
@@ -23,11 +23,13 @@ export async function GET(req: NextRequest) {
     : (await warehouses()).map((w) => w.id as string);
   if (!storeIds.length) return NextResponse.json({ items: [] });
 
-  const [items, { data: codes }, { data: ws }] = await Promise.all([
-    fetchSellablePooled(storeIds, 2000),
-    admin().from('product_barcodes').select('product_id,variant_id,code'),
-    // Only products that carry a wholesale price: a short list.
-    admin().from('products').select('id,wholesale_price').gt('wholesale_price', 0),
+  const [items, codes, ws] = await Promise.all([
+    fetchSellablePooled(storeIds, 20000),
+    fetchAll((a, b) => admin().from('product_barcodes')
+      .select('product_id,variant_id,code').order('product_id').order('code').range(a, b)),
+    // Only products that carry a wholesale price.
+    fetchAll((a, b) => admin().from('products').select('id,wholesale_price')
+      .gt('wholesale_price', 0).order('id').range(a, b)),
   ]);
   // Same rule as the POS wholesale till: per product, never for variants.
   const wholesale = new Map<string, number>(
