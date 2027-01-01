@@ -10,14 +10,14 @@ import { printRoll } from '@/lib/print-roll';
  * measured has to be what is printed.
  */
 export function CardPartPrint({ titles, label }: { titles: string[]; label: string }) {
-  function printPart(i: number) {
+  function printParts(picked: number[]) {
     const card = document.getElementById('order-card');
     if (!card) return;
     const parts = Array.from(
       card.querySelectorAll<HTMLElement>('[data-card-part]'),
     );
     const was = parts.map((el) => el.style.display);
-    parts.forEach((el, idx) => { el.style.display = idx === i ? '' : 'none'; });
+    parts.forEach((el, idx) => { el.style.display = picked.includes(idx) ? '' : 'none'; });
 
     const restore = () => {
       parts.forEach((el, idx) => { el.style.display = was[idx]; });
@@ -32,8 +32,14 @@ export function CardPartPrint({ titles, label }: { titles: string[]; label: stri
     <div className="flex flex-wrap justify-center gap-2 print:hidden">
       <span className="self-center text-[11px] text-muted">{label}</span>
       {titles.map((t, i) => (
-        <button key={t} className="btn text-xs" onClick={() => printPart(i)}>{t}</button>
+        <button key={t} className="btn text-xs" onClick={() => printParts([i])}>{t}</button>
       ))}
+      {/* Customer + Payment belong on one slip: the parcel label and what to collect. */}
+      {titles.length >= 3 && (
+        <button className="btn text-xs" onClick={() => printParts([1, 2])}>
+          {titles[1]} + {titles[2]}
+        </button>
+      )}
     </div>
   );
 }
