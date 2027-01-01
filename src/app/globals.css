@@ -134,12 +134,9 @@ html[lang="my"] .label { line-height: 1.6; }
   html[data-print-sticker], html[data-print-sticker] body {
     width: 80mm; height: 50mm; margin: 0; padding: 0; overflow: hidden;
   }
-  html[data-print-sticker] body *,
-  html[data-print-sticker] .print-sheet,
-  html[data-print-sticker] .print-sheet * { visibility: hidden !important; }
-  html[data-print-sticker] .sticker-wrap,
-  html[data-print-sticker] .sticker-wrap * { visibility: visible !important; }
-  html[data-print-sticker] .sticker-wrap {
-    position: fixed; left: 0; top: 0; margin: 0; border: 0;
+  html[data-print-sticker] body > *:not(.sticker-print-root) { display: none !important; }
+  html[data-print-sticker] .sticker-print-root {
+    display: block !important; visibility: visible !important;
+    position: static; margin: 0; border: 0;
   }
 }

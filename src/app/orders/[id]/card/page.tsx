@@ -115,7 +115,8 @@ export default async function CardPage({ params }: { params: Promise<{ id: strin
         phone: (order.phone as string) ?? '',
         city: (order.city as string) || undefined,
         address: (order.delivery_address as string) || undefined,
-        method: `${t(`or2_${order.payment_method}`)}${channel ? ` · ${channel}` : ''}`,
+        method: order.payment_method === 'pending' ? ''
+          : `${t(`or2_${order.payment_method}`)}${channel ? ` · ${channel}` : ''}`,
         collect: due > 0 ? `Collect ${fmt(due)} MMK` : 'Paid',
       }} />
 

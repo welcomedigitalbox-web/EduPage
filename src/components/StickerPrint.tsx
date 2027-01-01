@@ -17,6 +17,14 @@ export type StickerData = {
  */
 export function StickerPrint({ d }: { d: StickerData }) {
   function print() {
+    // Print a copy that sits directly under <body>, with everything else
+    // removed from the layout: a hidden page still takes up pages, and a
+    // fixed element repeats on each of them (one label came out five times).
+    const src = document.querySelector('.sticker-wrap');
+    if (!src) return;
+    const copy = src.cloneNode(true) as HTMLElement;
+    copy.classList.add('sticker-print-root');
+    document.body.appendChild(copy);
     const root = document.documentElement;
     const style = document.createElement('style');
     style.textContent = '@page { size: 80mm 50mm; margin: 0; }';
@@ -25,6 +33,7 @@ export function StickerPrint({ d }: { d: StickerData }) {
     const clean = () => {
       root.removeAttribute('data-print-sticker');
       style.remove();
+      copy.remove();
       window.removeEventListener('afterprint', clean);
     };
     window.addEventListener('afterprint', clean);
@@ -47,7 +56,7 @@ export function StickerPrint({ d }: { d: StickerData }) {
           <div className="st-phone">{d.phone}</div>
           {d.address ? <div className="st-addr">{d.address}</div> : null}
           <div className="st-rule" />
-          <div className="st-method">{d.method}</div>
+          {d.method ? <div className="st-method">{d.method}</div> : null}
           <div className="st-collect">{d.collect}</div>
         </div>
       </div>
