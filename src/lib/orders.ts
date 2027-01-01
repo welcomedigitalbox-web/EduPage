@@ -5,7 +5,7 @@ import { cookies } from 'next/headers';
 import { verifySession, scopeWarehouse, SESSION_COOKIE } from './session';
 
 /** The one warehouse this signed-in user is limited to, or null for all. */
-async function myWarehouse(): Promise<string | null> {
+export async function myWarehouse(): Promise<string | null> {
   try {
     const c = await cookies();
     return scopeWarehouse(await verifySession(c.get(SESSION_COOKIE)?.value));
@@ -357,6 +357,8 @@ export async function orderList(opts: {
   status?: string; q?: string; since?: string; until?: string; limit?: number;
   shop_id?: string; created_by?: string; payment_method?: string; payment_channel_id?: string;
   seller?: string; src?: string; paid?: string; sale_type?: string;
+  /** A manager narrowing the list to one warehouse (YGN-WH / MDY-WH). */
+  wh?: string;
   page?: number; perPage?: number;
   /** The CSV wants the columns the screen never shows. */
   full?: boolean;
@@ -385,7 +387,8 @@ export async function orderList(opts: {
     if (vs.length === 1) q = q.eq(col, vs[0]);
     else if (vs.length > 1) q = q.in(col, vs);
   };
-  const mine = await myWarehouse();
+  const picked = opts.wh === 'YGN-WH' || opts.wh === 'MDY-WH' ? opts.wh : null;
+  const mine = (await myWarehouse()) ?? picked;
   if (mine) q = q.eq('source_store_id', mine);
   apply('status', opts.status);
   apply('shop_id', opts.shop_id);

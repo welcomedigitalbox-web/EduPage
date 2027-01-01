@@ -30,6 +30,7 @@ export async function GET(req: NextRequest) {
     src: p.get('src') ?? undefined,
     paid: p.get('paid') ?? undefined,
     sale_type: p.get('sale_type') ?? undefined,
+    wh: p.get('wh') ?? undefined,
     perPage: 5000,
     full: true,
   });

@@ -1,4 +1,5 @@
 import { admin } from './supabase';
+import { myWarehouse } from './orders';
 
 export interface ReturnLine {
   barcode?: string | null;
@@ -169,5 +170,13 @@ export async function refundQueue(status: string[] = ['pending']) {
   if (status.length === 1) q = q.eq('status', status[0]);
   else if (status.length > 1) q = q.in('status', status);
   const { data } = await q;
-  return data ?? [];
+  const rows = data ?? [];
+  // An online cashier only sees refunds on orders that ship from their own warehouse.
+  const mine = await myWarehouse();
+  if (!mine || rows.length === 0) return rows;
+  const ids = Array.from(new Set(rows.map((r) => r.order_id as string)));
+  const { data: os } = await admin().from('msgr_orders').select('id')
+    .in('id', ids).eq('source_store_id', mine);
+  const ok = new Set((os ?? []).map((o) => o.id as string));
+  return rows.filter((r) => ok.has(r.order_id as string));
 }

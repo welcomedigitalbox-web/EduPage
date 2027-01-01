@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import {
-  orderList, orderTotals, shops, paymentChannels, salesPeople, orderChannels,
+  myWarehouse, orderList, orderTotals, shops, paymentChannels, salesPeople, orderChannels,
 } from '@/lib/orders';
 import { msgrStaff } from '@/lib/staff';
 import { ctx } from '@/lib/server-ctx';
@@ -28,7 +28,7 @@ export default async function Orders({
   searchParams: Promise<{
     status?: string; q?: string; shop?: string; by?: string; pay?: string; channel?: string;
     seller?: string; src?: string; paid?: string; sale_type?: string; page?: string;
-    preset?: string; since?: string; until?: string;
+    preset?: string; since?: string; until?: string; wh?: string;
   }>;
 }) {
   const { t, lang } = await ctx();
@@ -45,6 +45,7 @@ export default async function Orders({
     shop_id: sp.shop, created_by: sp.by,
     payment_method: sp.pay, payment_channel_id: sp.channel,
     seller: sp.seller, src: sp.src, paid: sp.paid, sale_type: sp.sale_type,
+    wh: sp.wh,
   };
 
   const [listed, sums, shopList, channelList, sellerList, srcList, staff] = await Promise.all([
@@ -94,6 +95,22 @@ export default async function Orders({
           />
         </div>
       </div>
+
+      {!(await myWarehouse()) && (
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          {([['', 'All'], ['YGN-WH', 'Yangon'], ['MDY-WH', 'Mandalay']] as const).map(([v, label]) => {
+            const qs = new URLSearchParams(
+              Object.entries(sp).filter(([k, x]) => x && k !== 'wh' && k !== 'page').map(([k, x]) => [k, String(x)]),
+            );
+            if (v) qs.set('wh', v);
+            const on = (sp.wh ?? '') === v;
+            return (
+              <Link key={v || 'all'} href={`/orders?${qs.toString()}`}
+                className={`btn ${on ? 'border-brand text-brand' : ''}`}>{label}</Link>
+            );
+          })}
+        </div>
+      )}
 
       <OrderFilters
         statuses={statuses.map((x) => ({ value: x, label: t(`os_${x}`) }))}
