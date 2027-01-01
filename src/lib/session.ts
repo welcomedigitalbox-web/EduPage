@@ -18,6 +18,16 @@ export function canOpen(role: Role, pathname: string): boolean {
   return !MANAGER_ONLY.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 }
 
+/** The warehouse an online cashier is tied to. The POS profile carries no
+ *  region for these accounts, so it is read off the account name
+ *  (sales-oc-ygn1@, sales-oc-mdy2@). Managers and everyone else see both. */
+export function scopeWarehouse(s: { email?: string; role?: Role } | null): 'YGN-WH' | 'MDY-WH' | null {
+  if (!s || s.role === 'manager') return null;
+  const m = /-(ygn|mdy)\d*@/i.exec(s.email ?? '');
+  if (!m) return null;
+  return m[1].toLowerCase() === 'ygn' ? 'YGN-WH' : 'MDY-WH';
+}
+
 const enc = new TextEncoder();
 
 function secret(): string {

@@ -1,6 +1,18 @@
 import { admin } from './supabase';
 import { discountBreakdown } from './order-rules';
 import { paymentState } from './order-payment';
+import { cookies } from 'next/headers';
+import { verifySession, scopeWarehouse, SESSION_COOKIE } from './session';
+
+/** The one warehouse this signed-in user is limited to, or null for all. */
+async function myWarehouse(): Promise<string | null> {
+  try {
+    const c = await cookies();
+    return scopeWarehouse(await verifySession(c.get(SESSION_COOKIE)?.value));
+  } catch {
+    return null;
+  }
+}
 
 export interface OrderItem {
   id?: string;
@@ -373,6 +385,8 @@ export async function orderList(opts: {
     if (vs.length === 1) q = q.eq(col, vs[0]);
     else if (vs.length > 1) q = q.in(col, vs);
   };
+  const mine = await myWarehouse();
+  if (mine) q = q.eq('source_store_id', mine);
   apply('status', opts.status);
   apply('shop_id', opts.shop_id);
   apply('created_by', opts.created_by);
@@ -444,6 +458,8 @@ export async function orderDetail(id: string) {
     .select('*, msgr_shops(name,region,address,phone,receipt_name,receipt_footer), msgr_payment_channels(name,kind)')
     .eq('id', id).maybeSingle();
   if (!order) return null;
+  const mine = await myWarehouse();
+  if (mine && order.source_store_id !== mine) return null;
   const { data: items } = await db
     .from('msgr_order_items').select('*').eq('order_id', id).order('sort_order');
   return { order, items: items ?? [] };
@@ -455,5 +471,6 @@ export async function warehouses() {
   const { data } = await admin()
     .from('stores').select('id,name')
     .eq('is_active', true).eq('is_warehouse', true).neq('id', 'TRANSIT_WH').order('name');
-  return data ?? [];
+  const mine = await myWarehouse();
+  return (data ?? []).filter((w) => !mine || w.id === mine);
 }
