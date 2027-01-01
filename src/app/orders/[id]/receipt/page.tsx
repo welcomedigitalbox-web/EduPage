@@ -37,6 +37,19 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
          [t('rc_due'), `${fmt(balance)} MMK`] as [string, string]]
       : []),
   ];
+  // The printed slip uses the same English labels as the till slip.
+  const slipMoney: [string, string, boolean?][] = [
+    ['Subtotal', `${fmt(order.subtotal)} MMK`],
+    ...(Number(order.discount) > 0
+      ? [['Discount', `-${fmt(order.discount)} MMK`] as [string, string]] : []),
+    ...(Number(order.delivery_fee) > 0
+      ? [['Delivery fee', `${fmt(order.delivery_fee)} MMK`] as [string, string]] : []),
+    ['Total', `${fmt(order.grand_total)} MMK`, true],
+    ...(advance > 0
+      ? [['Paid', `${fmt(advance)} MMK`] as [string, string],
+         ['Balance due', `${fmt(balance)} MMK`] as [string, string]]
+      : []),
+  ];
 
   // The branch that ships the parcel is the branch on the slip inside it.
   // Anything the branch does not fill in falls back to the business-wide
@@ -86,7 +99,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
             qty: fmt(i.qty), name: i.description as string,
             price: fmt(i.unit_price), total: fmt(i.line_total),
           })),
-          money,
+          money: slipMoney,
           deliveryMethod: (order.delivery_method as string) ?? null,
           paymentMethod: t(`or2_${order.payment_method}`),
         }}
