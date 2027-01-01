@@ -40,7 +40,7 @@ html[lang="my"] .label { line-height: 1.6; }
 #receipt, #receipt * {
   letter-spacing: normal !important;
   text-transform: none !important;
-  line-height: 1.6;
+  line-height: 1.5;
 }
 
 .card { @apply rounded-xl border border-edge bg-panel; }
@@ -92,6 +92,8 @@ html[lang="my"] .label { line-height: 1.6; }
     color: #000 !important;
   }
   .print-sheet * { color: #000 !important; }
+  /* Same type as the till slip: 13px, semi-bold, 1.5 line height. */
+  #receipt.print-sheet { font-size: 13px !important; font-weight: 600; line-height: 1.5; }
   .print-sheet .text-\[10px\], .print-sheet .text-\[11px\] { font-size: 11.5px !important; }
   .print-sheet .text-\[12px\], .print-sheet .text-\[13px\] { font-size: 12px !important; }
   .print-sheet .text-base, .print-sheet .text-lg { font-size: 15px !important; }
