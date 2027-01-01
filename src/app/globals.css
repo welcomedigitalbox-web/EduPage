@@ -75,9 +75,9 @@ html[lang="my"] .label { line-height: 1.6; }
    The grey the screen uses for secondary text prints as a smudge on thermal
    paper, so everything goes to black and the smallest sizes come up. */
 @media print {
-  @page { size: 80mm 297mm; margin: 4mm 3mm; }
+  @page { size: 80mm auto; margin: 0; }
 
-  body:has(.print-sheet) { width: 74mm; margin: 0; padding: 0; }
+  body:has(.print-sheet) { width: 80mm; margin: 0; padding: 0; }
   body:has(.print-sheet) * { visibility: hidden; }
   /* `body:has(.print-sheet) *` outranks a bare `.print-sheet *`, so without
      !important the sheet stays hidden too and the paper comes out blank. */
@@ -85,9 +85,10 @@ html[lang="my"] .label { line-height: 1.6; }
 
   .print-sheet {
     position: absolute; inset: 0 auto auto 0;
-    width: 74mm; margin: 0; padding: 0;
+    box-sizing: border-box;
+    width: 80mm; margin: 0; padding: 4mm !important;
     box-shadow: none !important; border-radius: 0 !important;
-    font-size: 12px !important; line-height: 1.6;
+    font-size: 12px !important; line-height: 1.6; font-weight: 600;
     color: #000 !important;
   }
   .print-sheet * { color: #000 !important; }

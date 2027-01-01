@@ -7,19 +7,18 @@
  * and quietly falls back to Letter — so the height is measured here and
  * written into a real @page rule just before printing.
  */
-export function printRoll(targetId: string, widthMm = 80, marginMm = 3) {
+export function printRoll(targetId: string, widthMm = 80) {
   const el = document.getElementById(targetId);
   if (!el) { window.print(); return; }
 
-  const PX_PER_MM = 96 / 25.4;
-  // A little slack: fonts and line-breaks settle differently on paper, and a
-  // receipt cut one line short is worse than two more millimetres of roll.
-  const heightMm = Math.ceil(el.scrollHeight / PX_PER_MM) + marginMm * 2 + 4;
-
+  // Same page rule as the till's own slip, which is known to feed correctly
+  // on these printers: 80mm wide, as tall as the content, no page margin (the
+  // sheet carries its own padding). An earlier version measured the height on
+  // the screen, where the receipt is wider than on paper, so the roll was fed
+  // too short and the slip printed over itself.
   const style = document.createElement('style');
   style.setAttribute('data-print-roll', '');
-  style.textContent =
-    `@media print { @page { size: ${widthMm}mm ${heightMm}mm; margin: ${marginMm}mm; } }`;
+  style.textContent = `@page { size: ${widthMm}mm auto; margin: 0; }`;
   document.head.appendChild(style);
 
   const clean = () => { style.remove(); window.removeEventListener('afterprint', clean); };
