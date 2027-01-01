@@ -106,3 +106,34 @@ html[lang="my"] .label { line-height: 1.6; }
   .print-sheet .border-y, .print-sheet .border-t, .print-sheet .border-b,
   .print-sheet table { border-color: #000 !important; }
 }
+
+/* ---------- Parcel sticker, 80 x 50 mm label printer ---------- */
+.sticker-wrap { width: 80mm; height: 50mm; border: 1px dashed #94a3b8; background: #fff; }
+.sticker {
+  box-sizing: border-box; width: 80mm; height: 50mm; padding: 2.5mm 3mm; overflow: hidden;
+  font-family: var(--font-mm), "Pyidaungsu", "Myanmar Text", "Noto Sans Myanmar", Arial, sans-serif;
+  font-weight: 600; color: #000; line-height: 1.4;
+  letter-spacing: normal; text-transform: none;
+}
+.sticker * { letter-spacing: normal !important; text-transform: none !important; }
+.st-head { display: flex; justify-content: space-between; font-size: 11px; }
+.st-name { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.st-phone { font-size: 16px; font-weight: 700; }
+.st-addr { font-size: 11px; max-height: 3em; overflow: hidden; }
+.st-rule { border-top: 1px solid #000; margin: 1.2mm 0; }
+.st-method { font-size: 11px; }
+.st-collect { font-size: 17px; font-weight: 700; }
+
+@media print {
+  html[data-print-sticker], html[data-print-sticker] body {
+    width: 80mm; height: 50mm; margin: 0; padding: 0; overflow: hidden;
+  }
+  html[data-print-sticker] body *,
+  html[data-print-sticker] .print-sheet,
+  html[data-print-sticker] .print-sheet * { visibility: hidden !important; }
+  html[data-print-sticker] .sticker-wrap,
+  html[data-print-sticker] .sticker-wrap * { visibility: visible !important; }
+  html[data-print-sticker] .sticker-wrap {
+    position: fixed; left: 0; top: 0; margin: 0; border: 0;
+  }
+}

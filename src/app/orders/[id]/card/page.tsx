@@ -6,6 +6,7 @@ import { OrderCardBody, type CardRow } from '@/components/OrderCard';
 import { CopyOrder } from '@/components/CopyOrder';
 import { SaveImage } from '@/components/SaveImage';
 import { CardPartPrint } from '@/components/CardPartPrint';
+import { StickerPrint } from '@/components/StickerPrint';
 import { balanceDue, creditBalance } from '@/lib/order-payment';
 
 export const dynamic = 'force-dynamic';
@@ -107,6 +108,16 @@ export default async function CardPage({ params }: { params: Promise<{ id: strin
       />
 
       <CardPartPrint titles={sections.map((s) => s.title)} label={t('or2_print_part')} />
+
+      <StickerPrint d={{
+        ref_: ref,
+        name: order.customer_name as string,
+        phone: (order.phone as string) ?? '',
+        city: (order.city as string) || undefined,
+        address: (order.delivery_address as string) || undefined,
+        method: `${t(`or2_${order.payment_method}`)}${channel ? ` · ${channel}` : ''}`,
+        collect: due > 0 ? `Collect ${fmt(due)} MMK` : 'Paid',
+      }} />
 
       <div className="flex flex-wrap justify-center gap-2 print:hidden">
         <SaveImage targetId="order-card" filename={ref}
