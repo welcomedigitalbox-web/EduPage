@@ -268,6 +268,9 @@ export function OrderForm({
             unit_price: Number(l.unit_price || 0),
             qty: Number(l.qty || 0),
             line_total: Number(l.unit_price || 0) * Number(l.qty || 0),
+            off_catalog: !!l.off_catalog,
+            disc_type: l.disc_type ?? 'none',
+            disc_value: Number(l.disc_value || 0),
           })),
       }),
     });
