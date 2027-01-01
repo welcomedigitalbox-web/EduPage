@@ -140,4 +140,8 @@ html[lang="my"] .label { line-height: 1.6; }
     display: block !important; visibility: visible !important;
     position: static; margin: 0; border: 0;
   }
+  /* The card page hides everything but its own sheet (`body:has(.print-sheet) *`),
+     which would blank the copy too; this outranks it. */
+  html[data-print-sticker] .sticker-print-root,
+  html[data-print-sticker] .sticker-print-root * { visibility: visible !important; }
 }
