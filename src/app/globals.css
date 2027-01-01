@@ -82,6 +82,9 @@ html[lang="my"] .label { line-height: 1.6; }
   @page { size: 80mm auto; margin: 0; }
 
   body:has(.print-sheet) { width: 80mm; margin: 0; padding: 0; }
+  /* The hidden screen furniture still takes up room; without this it spills
+     onto extra blank sheets after the slip. */
+  html:has(.print-sheet), body:has(.print-sheet) { height: 100%; overflow: hidden; }
   body:has(.print-sheet) * { visibility: hidden; }
   /* `body:has(.print-sheet) *` outranks a bare `.print-sheet *`, so without
      !important the sheet stays hidden too and the paper comes out blank. */
