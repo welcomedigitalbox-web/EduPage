@@ -118,6 +118,8 @@ export default async function CardPage({ params }: { params: Promise<{ id: strin
         method: order.payment_method === 'pending' ? ''
           : `${t(`or2_${order.payment_method}`)}${channel ? ` · ${channel}` : ''}`,
         collect: due > 0 ? `Collect ${fmt(due)} MMK` : 'Paid',
+        delivery: (order.delivery_method as string) || undefined,
+        waybill: (order.tracking_no as string) || undefined,
       }} />
 
       <div className="flex flex-wrap justify-center gap-2 print:hidden">

@@ -8,6 +8,8 @@ export type StickerData = {
   address?: string;
   method: string;
   collect: string;
+  delivery?: string;
+  waybill?: string;
 };
 
 /**
@@ -57,6 +59,12 @@ export function StickerPrint({ d }: { d: StickerData }) {
           {d.address ? <div className="st-addr">{d.address}</div> : null}
           <div className="st-rule" />
           {d.method ? <div className="st-method">{d.method}</div> : null}
+          {d.delivery || d.waybill ? (
+            <div className="st-ship">
+              <span>{d.delivery ? `Delivery: ${d.delivery}` : ''}</span>
+              <span>{d.waybill ? `Waybill: ${d.waybill}` : ''}</span>
+            </div>
+          ) : null}
           <div className="st-collect">{d.collect}</div>
         </div>
       </div>

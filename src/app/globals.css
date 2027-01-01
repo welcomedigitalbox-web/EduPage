@@ -128,6 +128,7 @@ html[lang="my"] .label { line-height: 1.6; }
 .st-addr { font-size: 11px; max-height: 3em; overflow: hidden; }
 .st-rule { border-top: 1px solid #000; margin: 1.2mm 0; }
 .st-method { font-size: 11px; }
+.st-ship { display: flex; justify-content: space-between; gap: 2mm; font-size: 11px; }
 .st-collect { font-size: 17px; font-weight: 700; }
 
 @media print {
