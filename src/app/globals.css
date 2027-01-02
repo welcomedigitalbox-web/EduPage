@@ -103,7 +103,11 @@ html[lang="my"] .label { line-height: 1.6; }
      furniture; they are left off the paper. */
   .print-sheet .bg-slate-900 { display: none !important; }
   /* Same type as the till slip: 13px, semi-bold, 1.5 line height. */
-  #receipt.print-sheet { font-size: 13px !important; font-weight: 600; line-height: 1.5; }
+  #receipt.print-sheet { font-size: 13px !important; font-weight: 600; line-height: 1.3; }
+  /* Item rows: the screen's row padding made a long order a long slip. */
+  #receipt.print-sheet td, #receipt.print-sheet th { padding-top: 1px !important; padding-bottom: 1px !important; }
+  #receipt.print-sheet .space-y-1 > * + * { margin-top: 1px !important; }
+  #receipt.print-sheet .space-y-0\.5 > * + * { margin-top: 0 !important; }
   .print-sheet .text-\[10px\], .print-sheet .text-\[11px\] { font-size: 11.5px !important; }
   .print-sheet .text-\[12px\], .print-sheet .text-\[13px\] { font-size: 12px !important; }
   .print-sheet .text-base, .print-sheet .text-lg { font-size: 15px !important; }
